@@ -36,3 +36,13 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# Ignore all .idea directories
+.idea/
+src/.idea/
+
+# Ignore all .xml files
+*.xml
+
+# But keep pom.xml
+!pom.xml
