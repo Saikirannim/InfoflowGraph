@@ -22,6 +22,13 @@
             <version>5.28.4</version>
         </dependency>
 
+        <!-- APOC plugin for GraphML -->
+        <dependency>
+            <groupId>org.neo4j.procedure</groupId>
+            <artifactId>apoc</artifactId>
+            <version>4.4.0.36</version>
+        </dependency>
+
         <!-- JUnit 5 for testing -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
