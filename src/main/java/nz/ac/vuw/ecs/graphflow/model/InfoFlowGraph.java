@@ -1,4 +1,4 @@
-package org.example;
+package nz.ac.vuw.ecs.graphflow.model;
 
 import java.util.*;
 

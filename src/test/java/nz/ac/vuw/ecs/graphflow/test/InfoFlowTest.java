@@ -1,4 +1,5 @@
-import org.example.InfoFlowGraph;
+package nz.ac.vuw.ecs.graphflow.test;
+import nz.ac.vuw.ecs.graphflow.model.InfoFlowGraph;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
