@@ -95,13 +95,13 @@ public class Graph1Test {
             );
             int sinkCount = sinkResult.single().get("sinkCount").asInt();
 
-            // Mark 3 random internal nodes as Sanitisers
+            // Mark 100 random internal nodes as Sanitisers since this is a bigger complex graph
             Result sanitiseResult = session.run(
                     "MATCH (n) " +
                             "WHERE NOT n:Source AND NOT n:Sink " +
                             "WITH n, rand() AS r " +
                             "ORDER BY r " +
-                            "LIMIT 3 " +
+                            "LIMIT 100 " +
                             "SET n:Sanitiser " +
                             "RETURN count(n) AS sanitiserCount"
             );
@@ -120,22 +120,17 @@ public class Graph1Test {
 
     /**
      * Test to find all paths from Sources to Sinks
+     * This demonstrates basic Cypher path finding syntax
      */
     @Test
     public void testAllPaths() {
         Result result = session.run(
                 "MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) " +
-                        "RETURN path, length(path) AS pathLength " +
-                        "ORDER BY pathLength"
+                        "RETURN count(*) AS pathCount"
         );
 
-        // Processing the results
-        int pathCount = 0;
-        while (result.hasNext()) {
-            Record record = result.next();
-            pathCount++;
-        }
-
+        // Process and print the results
+        int pathCount = result.single().get("pathCount").asInt();
         System.out.println("\nTotal paths found: " + pathCount);
 
         // Simple assertion to verify we found at least one path
@@ -151,22 +146,15 @@ public class Graph1Test {
         Result result = session.run(
                 "MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) " +
                         "WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) " +
-                        "RETURN path, length(path) AS pathLength " +
-                        "ORDER BY pathLength"
+                        "RETURN count(*) AS pathCount"
         );
 
-        // Process results
-        List<Record> unsafePaths = new ArrayList<>();
-        while (result.hasNext()) {
-            unsafePaths.add(result.next());
-        }
-
         // Output results
-        int pathCount = unsafePaths.size();
+        int pathCount = result.single().get("pathCount").asInt();
         System.out.println("Found " + pathCount + " unsafe paths");
 
 
-        // assertion that unsafe paths were found
+        // Assertion that unsafe paths were found
         assertTrue(pathCount > 0, "Should find at least one unsafe information flow path");
 
     }
