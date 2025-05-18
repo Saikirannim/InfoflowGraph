@@ -39,7 +39,7 @@ public class Graph2Test {
         session.run("MATCH (n) DETACH DELETE n");
 
         // Import GraphML file
-        importGraphML();
+        importGraphML(GRAPHML_FILENAME);
 
         // Mark nodes in graph to represent information flow
         markNodes();
@@ -49,23 +49,32 @@ public class Graph2Test {
      * Importing the GraphML file into Neo4j using APOC
      * Graph from <a href="https://visdunneright.github.io/gd_benchmark_sets/">...</a>
      */
-    private static void importGraphML() {
+    private static void importGraphML(String filename) {
         try {
+            // Get the file path using ClassLoader
+            ClassLoader classLoader = Graph2Test.class.getClassLoader();
+            URL resourceUrl = classLoader.getResource(filename);
 
-            System.out.println("Importing GraphML from: " + GRAPHML_FILENAME);
+            if (resourceUrl == null) {
+                throw new RuntimeException("File not found in test resources: " + filename);
+            }
 
-            // Import using APOC
+            // Create a file:// URL - this is the key part
+            //String fileUrl = resourceUrl.toString();
+            String fileUrl = "file://" + new File(resourceUrl.toURI()).getAbsolutePath();
+
+            System.out.println("Importing GraphML from URL: " + fileUrl);
+
+            // Use the URL directly with apoc.import.graphml
             Result result = session.run(
-                    "CALL apoc.import.graphml($fileName, {storeNodeIds: true})",
-                    Map.of("fileName", GRAPHML_FILENAME)
+                    "CALL apoc.import.graphml($fileUrl, {storeNodeIds: true})",
+                    Map.of("fileUrl", fileUrl)
             );
 
             Record record = result.single();
             System.out.println("GraphML import complete:");
             System.out.println("- Nodes: " + record.get("nodes").asInt());
             System.out.println("- Relationships: " + record.get("relationships").asInt());
-
-
         } catch (Exception e) {
             System.err.println("Error importing GraphML: " + e.getMessage());
             e.printStackTrace();
@@ -157,6 +166,24 @@ public class Graph2Test {
         // Assertion that unsafe paths were found
         assertTrue(pathCount > 0, "Should find at least one unsafe information flow path");
 
+    }
+
+    /**
+     * Test case that finds safe paths
+     * Safe paths are identified if they go through a sanitiser node
+     */
+    @Test
+    public void testSafePaths(){
+        Result result = session.run(
+                "MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) " +
+                        "WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) " +
+                        "RETURN count(*) AS pathCount"
+        );
+
+        int pathCount = result.single().get("pathCount").asInt();
+        System.out.println("Found " + pathCount + " safe paths");
+
+        assertTrue(pathCount > 0, "Should find at least one safe information flow path");
     }
 
     @AfterAll
