@@ -28,6 +28,7 @@ The system models information flows using three key component types:
 **Taint Analysis Principle**: Information flow is considered **unsafe** if data can travel from a Source to a Sink without passing through any Sanitiser nodes.
 
 ![Diagram of Core Concept](images/diagram.png)
+
 *Diagram of Core Concept*
 
 ## Visualisation Examples
@@ -41,6 +42,7 @@ RETURN n
 ```
 
 ![System Overview](images/allSafe.png)
+
 *Complete graph showing all components with Sources (blue), Sinks (green), and Sanitisers (gray)*
 
 ---
@@ -54,6 +56,7 @@ RETURN path
 ```
 
 ![Critical Vulnerabilities](images/UnSafe.png)
+
 *100% unsafe paths (9/9) - every information flow represents a potential security vulnerability with no protection*
 
 ---
@@ -68,6 +71,7 @@ RETURN path
 ```
 
 ![Secure System](images/allSafe3.png)
+
 *100% safe paths (12/12) - every information flow passes through sanitiser nodes for proper security validation*
 
 ---
@@ -83,6 +87,7 @@ LIMIT 10
 ```
 
 ![Real-World Analysis](images/flamingo.png)
+
 *Flamingo graph showing 79 unsafe paths vs 7,035 safe paths (99% secure) in a complex 251-node system*
 
 ---
@@ -97,6 +102,7 @@ ORDER BY pathLength
 ```
 
 ![Critical Paths](images/flamingo5.png)
+
 *Short paths (≤3 hops) represent the highest risk vulnerabilities requiring immediate attention*
 
 ## Test Results & Security Analysis
