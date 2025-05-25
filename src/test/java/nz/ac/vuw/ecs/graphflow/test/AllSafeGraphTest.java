@@ -5,6 +5,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.neo4j.driver.*;
 import org.neo4j.driver.Record;
+import org.neo4j.driver.types.Path;
 
 import java.io.File;
 import java.net.URL;
@@ -70,7 +71,7 @@ public class AllSafeGraphTest {
             );
 
             Record record = result.single();
-            System.out.println("GraphML import complete:");
+            System.out.println("g.10.5.graphml import complete:");
             System.out.println("- Nodes: " + record.get("nodes").asInt());
             System.out.println("- Relationships: " + record.get("relationships").asInt());
         } catch (Exception e) {
@@ -88,7 +89,10 @@ public class AllSafeGraphTest {
             Result sourceResult = session.run(
                     "MATCH (n) " +
                             "WHERE NOT ()-[]->(n) " +
-                            "SET n:Source " +
+                            "SET n:Source, " +
+                            "    n.displayName = 'SOURCE', " +
+                            "    n.nodeType = 'SOURCE', " +
+                            "    n.color = '#ff4444' " +
                             "RETURN count(n) AS sourceCount"
             );
             int sourceCount = sourceResult.single().get("sourceCount").asInt();
@@ -97,7 +101,10 @@ public class AllSafeGraphTest {
             Result sinkResult = session.run(
                     "MATCH (n) " +
                             "WHERE NOT (n)-[]->() " +
-                            "SET n:Sink " +
+                            "SET n:Sink, " +
+                            "    n.displayName = 'SINK', " +
+                            "    n.nodeType = 'SINK', " +
+                            "    n.color = '#4444ff' " +
                             "RETURN count(n) AS sinkCount"
             );
             int sinkCount = sinkResult.single().get("sinkCount").asInt();
@@ -109,7 +116,10 @@ public class AllSafeGraphTest {
                             "WITH n, rand() AS r " +
                             "ORDER BY r " +
                             "LIMIT 100 " +
-                            "SET n:Sanitiser " +
+                            "SET n:Sanitiser, " +
+                            "    n.displayName = 'SANITISER', " +
+                            "    n.nodeType = 'SANITISER', " +
+                            "    n.color = '#44ff44' " +
                             "RETURN count(n) AS sanitiserCount"
             );
             int sanitiserCount = sanitiseResult.single().get("sanitiserCount").asInt();
@@ -182,6 +192,101 @@ public class AllSafeGraphTest {
         System.out.println("Found " + pathCount + " safe paths");
 
         assertTrue(pathCount > 0, "Should find at least one safe information flow path");
+    }
+
+    /**
+     * Test to find all paths from Sources to Sinks - on-demand
+     */
+    @Test
+    public void testOnDemandAllPaths() {
+        System.out.println("All Paths - On-Demand");
+
+        // Query all paths but process them one by one
+        Result result = session.run(
+                "MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) " +
+                        "RETURN path"
+        );
+
+        int pathCount = 0;
+        // Process each path as it's found (on-demand)
+        while (result.hasNext()) {
+            Record record = result.next();
+            Path path = record.get("path").asPath();
+            pathCount++;
+
+            //Show path length for first few paths
+            if (pathCount <= 5) {
+                System.out.println("Path " + pathCount + ": length = " + path.length());
+            }
+        }
+
+        System.out.println("Total paths found: " + pathCount);
+        assertTrue(pathCount > 0, "Should find at least one path from Source to Sink");
+    }
+
+    /**
+     * Test case that finds unsafe paths - ON-DEMAND
+     */
+    @Test
+    public void testOnDemandUnsafePaths() {
+        System.out.println("All Paths - On-Demand");
+
+        // Query all unsafe paths but iterate through them on-demand
+        Result result = session.run(
+                "MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) " +
+                        "WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) " +
+                        "RETURN path"
+        );
+
+        int unsafeCount = 0;
+        int criticalCount = 0;
+
+        // Process each unsafe path as it's discovered
+        while (result.hasNext()) {
+            Record record = result.next();
+            Path path = record.get("path").asPath();
+            unsafeCount++;
+
+            // Check for short paths
+            if (path.length() <= 3) {
+                criticalCount++;
+            }
+
+
+        }
+
+
+        System.out.println("- Total unsafe paths: " + unsafeCount);
+        System.out.println("- Total short unsafe paths: " + criticalCount);
+
+        assertFalse(unsafeCount > 0, "Should not find any unsafe information flow path");
+    }
+
+    /**
+     * Test case that finds safe paths - on demand
+     */
+    @Test
+    public void testOnDemandSafePaths() {
+        System.out.println("Safe Paths - on demand");
+
+        // Query all safe paths
+        Result result = session.run(
+                "MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) " +
+                        "WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) " +
+                        "RETURN path"
+        );
+
+        int safeCount = 0;
+
+        // Process each safe path as it's found
+        while (result.hasNext()) {
+            Record record = result.next();
+            Path path = record.get("path").asPath();
+            safeCount++;
+        }
+
+        System.out.println("Total safe paths: " + safeCount);
+        assertTrue(safeCount > 0, "Should find at least one safe information flow path");
     }
 
     @AfterAll
