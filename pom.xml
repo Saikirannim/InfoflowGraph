@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>org.example</groupId>
+    <groupId>nz.ac.vuw.ecs.graphflow</groupId>
     <artifactId>InfoFlowGraph</artifactId>
     <version>1.0-SNAPSHOT</version>
 
@@ -20,6 +20,13 @@
             <groupId>org.neo4j.driver</groupId>
             <artifactId>neo4j-java-driver</artifactId>
             <version>5.28.4</version>
+        </dependency>
+
+        <!-- APOC plugin for GraphML -->
+        <dependency>
+            <groupId>org.neo4j.procedure</groupId>
+            <artifactId>apoc</artifactId>
+            <version>4.4.0.36</version>
         </dependency>
 
         <!-- JUnit 5 for testing -->
@@ -38,6 +45,12 @@
     </dependencies>
 
     <build>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+            </testResource>
+        </testResources>
+
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
