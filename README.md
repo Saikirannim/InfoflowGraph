@@ -287,7 +287,7 @@ ORDER BY pathLength
 
 ## Future Enhancements
 
-🔮 **Planned Features**:
+**Planned Features**:
 - Web-based interactive dashboard with D3.js visualization
 
 
