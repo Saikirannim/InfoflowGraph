@@ -1,93 +1,300 @@
 # Honours Project
 
+# Graphical Visualisation to Detect Suspicious Information Flows in a Software System
+
+**Author**: Saikiran Nimmagadda  
+**Supervisor**: Dr Jens Dietrich  
+**Institution**: Victoria University of Wellington - School of Engineering and Computer Science
+
+## Overview
+
+This project addresses the critical challenge of detecting information flow vulnerabilities in complex software systems through **graph-based visualisation and analysis**. Using Neo4j graph database technology and Cypher query language, the system models information flows as directed graphs to identify potential security vulnerabilities where sensitive data could reach unauthorised disclosure points.
+
+## Key Features
+
+**Vulnerability Detection**: Identifies unsafe information flow paths from sources to sinks  
+**Graph Visualisation**: Interactive visual representation of system components and data flows  
+**Performance**: Processes complex graphs with 500+ nodes in under 4 seconds  
 
 
-## Getting started
+## Core Concepts
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+The system models information flows using three key component types:
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- **(BLUE) Sources**: Entry points where untrusted data enters the system (user inputs, external APIs)
+- **(GREEN) Sinks**: Exit points where sensitive data could be exposed (databases, public APIs, logs)
+- **(GRAY) Sanitisers**: Components that validate/transform data to remove security risks
 
-## Add your files
+**Taint Analysis Principle**: Information flow is considered **unsafe** if data can travel from a Source to a Sink without passing through any Sanitiser nodes.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+![Diagram of Core Concept](images/diagram.png)
+*Diagram of Core Concept*
+
+## Visualisation Examples
+
+### 1. System Overview
+**Graph:** `g.10.5.graphml` (AllSafe) - 1 Source, 2 Sinks, 7 Sanitizers  
+**Query:**
+```cypher
+MATCH (n) 
+RETURN n
+```
+
+![System Overview](images/allSafe.png)
+*Complete graph showing all components with Sources (blue), Sinks (green), and Sanitisers (gray)*
+
+---
+
+### 2. Critical Vulnerability Demo
+**Graph:** `g.10.0.graphml` (UnSafe) - 3 Sources, 5 Sinks, 0 Sanitisers  
+**Query:**
+```cypher
+MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
+RETURN path
+```
+
+![Critical Vulnerabilities](images/UnSafe.png)
+*100% unsafe paths (9/9) - every information flow represents a potential security vulnerability with no protection*
+
+---
+
+### 3. Secure System Demo
+**Graph:** `g.10.5.graphml` (AllSafe) - All paths protected by sanitisers  
+**Query:**
+```cypher
+MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
+WHERE ANY(node IN nodes(path) WHERE node:Sanitiser)
+RETURN path
+```
+
+![Secure System](images/allSafe3.png)
+*100% safe paths (12/12) - every information flow passes through sanitiser nodes for proper security validation*
+
+---
+
+### 4. Real-World Complexity
+**Graph:** `flamingo.graphml` - 56 Sources, 84 Sinks, 100 Sanitizers  
+**Query:**
+```cypher
+MATCH path = (source:Source)-[:RELATED*1..3]->(sink:Sink) 
+WHERE NONE(node IN nodes(path) WHERE node:Sanitiser)
+RETURN path
+LIMIT 10
+```
+
+![Real-World Analysis](images/flamingo.png)
+*Flamingo graph showing 79 unsafe paths vs 7,035 safe paths (99% secure) in a complex 251-node system*
+
+---
+
+### 5. Critical Path Detection
+**Query for short unsafe paths (high priority vulnerabilities):**
+```cypher
+MATCH path = (source:Source)-[:RELATED*1..3]->(sink:Sink) 
+WHERE NONE(node IN nodes(path) WHERE node:Sanitiser)
+RETURN path, length(path) as pathLength
+ORDER BY pathLength
+```
+
+![Critical Paths](images/flamingo5.png)
+*Short paths (≤3 hops) represent the highest risk vulnerabilities requiring immediate attention*
+
+## Test Results & Security Analysis
+
+| Graph | Nodes | Total Paths | Safe Paths | Unsafe Paths | Critical Paths |
+|-------|-------|-------------|------------|--------------|----------------|
+| **AllSafe** (g.10.5) | 10 | 12 | 12 | **0** | **0** |
+| **Flamingo** | 251 | 7,114 | 7,035 | **79** | **79 (100%)** |
+| **Colt** | 520 | 204,783 | 203,357 | **1,426** | **1,249 (88%)** |
+| **UnSafe** (g.10.0) | 10 | 9 | **0** | **9** | **9 (100%)** |
+
+### Key Insights from results from test cases
+
+**Unsafe Path Priority**: 88% of vulnerabilities in the Colt graph are critical (≤3 hops)
+
+**Scale Performance**: Successfully analysed graphs ranging from 10 to 520 nodes with response times under 4 seconds
+
+
+
+## Technology Stack
+
+- **Database**: Neo4j 5.x with APOC plugins
+- **Language**: Java 17 with Neo4j Java Driver 5.28.4
+- **Query Language**: Cypher
+- **Testing**: JUnit 5
+- **Build Tool**: Maven
+- **Data Format**: GraphML import/export
+
+## Getting Started
+
+### Prerequisites
+- Java 17+
+- Neo4j Database (Community or Enterprise)
+- Maven 3.6+
+
+### Installation
+
+1. **Clone the repository**
+```bash
+git clone https://gitlab.ecs.vuw.ac.nz/course-work/project489/2025/project/nimmagsaik/honours-project.git
+cd InfoFlowGraph
+```
+
+2. **Start Neo4j Database**
+```bash
+# Using Neo4j Desktop or
+neo4j start
+```
+
+3. **Install dependencies**
+```bash
+mvn clean install
+```
+
+4. **Configure database connection**
+   Update `connect.java` with your Neo4j credentials:
+```java
+private static final String URI = "bolt://localhost:7687";
+private static final String USERNAME = "neo4j";
+private static final String PASSWORD = "northwind1";
+```
+
+### Running Tests
+
+Execute test suites to see the system in action:
+
+```bash
+# Run all tests
+mvn test
+
+# Run specific test scenarios
+mvn test -Dtest=AllSafeGraphTest
+mvn test -Dtest=UnSafeGraphTest
+mvn test -Dtest=Graph2Test  # Colt graph
+mvn test -Dtest=Graph3Test  # Flamingo graph
+```
+
+### Interactive Analysis
+
+1. **Start Neo4j Browser**: Navigate to `http://localhost:7474`
+2. **Run a test case** to populate the database
+3. **Execute queries** from the examples above
+
+
+## Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.ecs.vuw.ac.nz/course-work/project489/2025/project/nimmagsaik/honours-project.git
-git branch -M main
-git push -uf origin main
+InfoFlowGraph/
+├── src/
+│   ├── main/java/nz/ac/vuw/ecs/graphflow/
+│   │   ├── connection/          # Database connection utilities
+│   │   ├── io/                  # GraphML import/export
+│   │   └── model/               # Core data models
+│   └── test/java/nz/ac/vuw/ecs/graphflow/test/
+│       ├── AllSafeGraphTest.java    # Secure system test
+│       ├── UnSafeGraphTest.java     # Vulnerable system test
+│       ├── Graph2Test.java          # Colt graph analysis
+│       └── Graph3Test.java          # Flamingo graph analysis
+├── src/test/resources/          # GraphML test data files
+├── images/                      # README screenshots
+├── pom.xml                      # Maven configuration
+└── README.md
 ```
 
-## Integrate with your tools
+## Core Queries
 
-- [ ] [Set up project integrations](https://gitlab.ecs.vuw.ac.nz/course-work/project489/2025/project/nimmagsaik/honours-project/-/settings/integrations)
+### Node Classification (Setup)
+```cypher
+// Mark entry nodes as Sources
+MATCH (n) 
+WHERE NOT ()-[]->(n) 
+SET n:Source, 
+    n.displayName = 'SOURCE', 
+    n.nodeType = 'SOURCE', 
+    n.color = '#ff4444' 
+RETURN count(n) AS sourceCount
 
-## Collaborate with your team
+// Mark exit nodes as Sinks
+MATCH (n) 
+WHERE NOT (n)-[]->() 
+SET n:Sink, 
+    n.displayName = 'SINK', 
+    n.nodeType = 'SINK', 
+    n.color = '#4444ff' 
+RETURN count(n) AS sinkCount
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+// Mark random internal nodes as Sanitizers
+MATCH (n) 
+WHERE NOT n:Source AND NOT n:Sink 
+WITH n, rand() AS r 
+ORDER BY r 
+LIMIT 100 
+SET n:Sanitiser, 
+    n.displayName = 'SANITISER', 
+    n.nodeType = 'SANITISER', 
+    n.color = '#44ff44' 
+RETURN count(n) AS sanitiserCount
+```
 
-## Test and Deploy
+### Basic Vulnerability Detection
+```cypher
+// Count all information flow paths
+MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
+RETURN count(*) AS pathCount
 
-Use the built-in continuous integration in GitLab.
+// Count unsafe paths (no sanitization)
+MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
+WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) 
+RETURN count(*) AS pathCount
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+// Count safe paths (through sanitizers)
+MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
+WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) 
+RETURN count(*) AS pathCount
+```
 
-***
+### On-Demand Path Analysis
+```cypher
+// Process all paths individually
+MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
+RETURN path
 
-# Editing this README
+// Process unsafe paths with length analysis
+MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
+WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) 
+RETURN path, length(path) as pathLength
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+// Process safe paths for verification
+MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
+WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) 
+RETURN path
+```
 
-## Suggestions for a good README
+### Short Unsafe Path Detection
+```cypher
+// Find short unsafe paths
+MATCH path = (source:Source)-[:RELATED*1..3]->(sink:Sink) 
+WHERE NONE(node IN nodes(path) WHERE node:Sanitiser)
+RETURN path, length(path) as pathLength
+ORDER BY pathLength
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## Future Enhancements
 
-## Name
-Choose a self-explaining name for your project.
+🔮 **Planned Features**:
+- Web-based interactive dashboard with D3.js visualization
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## Acknowledgments
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+- **Dr Jens Dietrich** - Project supervision and guidance
+- **Engineering, Computer Science, Victoria University of Wellington** - Research facilities and support
+- **GraphML Benchmark Sets** - Test data sources from [VIS Dunnerschrech](https://visdunneright.github.io/gd_benchmark_sets/)
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## Contact
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+**Saikiran Nimmagadda**  
+Engineering, Computer Science, Victoria University of Wellington  
+Email: [nimmagsaik@myvuw.ac.nz]  
+Project Repository: [https://gitlab.ecs.vuw.ac.nz/course-work/project489/2025/project/nimmagsaik/honours-project.git]
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
