@@ -8,7 +8,10 @@ import org.neo4j.driver.Record;
 import org.neo4j.driver.types.Path;
 
 import java.io.File;
+import java.io.IOException;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +28,8 @@ public class Graph2Test {
     private static Session session;
 
     private static final String GRAPHML_FILENAME = "colt.graphml";
+
+    private static final String EXPORT_FILE_NAME = "visualization.json";
 
     @BeforeAll
     public static void setUp() {
@@ -116,7 +121,7 @@ public class Graph2Test {
                             "WHERE NOT n:Source AND NOT n:Sink " +
                             "WITH n, rand() AS r " +
                             "ORDER BY r " +
-                            "LIMIT 100 " +
+                            "LIMIT 6 " +
                             "SET n:Sanitiser, " +
                             "    n.displayName = 'SANITISER', " +
                             "    n.nodeType = 'SANITISER', " +
@@ -289,6 +294,38 @@ public class Graph2Test {
 
         System.out.println("Total safe paths: " + safeCount);
         assertTrue(safeCount > 0, "Should find at least one safe information flow path");
+    }
+
+    @Test
+    public void exportGraphForVisualization() {
+        System.out.println("\n--- Starting JSON Export for Visualization ---");
+
+        // This query builds a single, valid JSON object with 'nodes' and 'links' arrays,
+        // which is exactly what D3's force simulation needs. This is the most robust method.
+        String exportQuery =
+                "MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) " +
+                        "WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) " +
+                        "WITH { " +
+                        "    nodes: [n IN nodes(path) | {id: elementId(n), color: n.color, displayName: coalesce(n.displayName, 'Node')}], " +
+                        "    links: [r IN relationships(path) | {source: elementId(startNode(r)), target: elementId(endNode(r))}] " +
+                        "} AS pathGraph " +
+                        "RETURN apoc.convert.toJson(collect(pathGraph)) AS jsonData";
+
+        try {
+            Result result = session.run(exportQuery);
+
+            if (result.hasNext()) {
+                String jsonData = result.single().get("jsonData").asString();
+                java.nio.file.Path filePath = Paths.get(EXPORT_FILE_NAME);
+                Files.write(filePath, jsonData.getBytes());
+                System.out.println("Successfully exported graph to: " + filePath.toAbsolutePath());
+            } else {
+                System.out.println("No paths found to export. An empty JSON file was not created.");
+            }
+        } catch (IOException e) {
+            fail("Failed to write JSON file: " + e.getMessage());
+        }
+        System.out.println("--- Export Complete ---");
     }
 
 
