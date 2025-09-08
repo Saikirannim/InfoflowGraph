@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?><graphml xmlns="http://graphml.graphdrawing.org/xmlns" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <key id="key0" for="node" attr.name="label" attr.type="string"/>
+    <key id="key1" for="node" attr.name="type" attr.type="string"/>
+    <graph edgedefault="directed">
+        <node id="n0">
+            <data key="key0">iot-device-0</data>
+            <data key="key1">Source</data>
+        </node>
+        <node id="n1">
+            <data key="key0">api-gateway-1</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n2">
+            <data key="key0">api-gateway-2</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n3">
+            <data key="key0">api-gateway-3</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n4">
+            <data key="key0">api-gateway-4</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n5">
+            <data key="key0">message-queue-5</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n6">
+            <data key="key0">api-gateway-6</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n7">
+            <data key="key0">order-processor-7</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n8">
+            <data key="key0">order-processor-8</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n9">
+            <data key="key0">order-processor-9</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n10">
+            <data key="key0">input-validator-10</data>
+            <data key="key1">Sanitiser</data>
+        </node>
+        <node id="n11">
+            <data key="key0">message-queue-11</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n12">
+            <data key="key0">api-gateway-12</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n13">
+            <data key="key0">api-gateway-13</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n14">
+            <data key="key0">message-queue-14</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n15">
+            <data key="key0">order-processor-15</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n16">
+            <data key="key0">message-queue-16</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n17">
+            <data key="key0">api-gateway-17</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n18">
+            <data key="key0">order-processor-18</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n19">
+            <data key="key0">message-queue-19</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n20">
+            <data key="key0">order-processor-20</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n21">
+            <data key="key0">message-queue-21</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n22">
+            <data key="key0">message-queue-22</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n23">
+            <data key="key0">message-queue-23</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n24">
+            <data key="key0">message-queue-24</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n25">
+            <data key="key0">analytics-warehouse-25</data>
+            <data key="key1">Sink</data>
+        </node>
+        <node id="n26">
+            <data key="key0">order-processor-26</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n27">
+            <data key="key0">api-gateway-27</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n28">
+            <data key="key0">message-queue-28</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n29">
+            <data key="key0">api-gateway-29</data>
+            <data key="key1">Internal</data>
+        </node>
+        <edge source="n0" target="n2"/>
+        <edge source="n0" target="n6"/>
+        <edge source="n0" target="n7"/>
+        <edge source="n9" target="n0"/>
+        <edge source="n13" target="n0"/>
+        <edge source="n0" target="n23"/>
+        <edge source="n0" target="n27"/>
+        <edge source="n1" target="n3"/>
+        <edge source="n1" target="n4"/>
+        <edge source="n5" target="n1"/>
+        <edge source="n6" target="n1"/>
+        <edge source="n1" target="n8"/>
+        <edge source="n1" target="n21"/>
+        <edge source="n1" target="n22"/>
+        <edge source="n1" target="n27"/>
+        <edge source="n1" target="n28"/>
+        <edge source="n29" target="n1"/>
+        <edge source="n3" target="n2"/>
+        <edge source="n5" target="n2"/>
+        <edge source="n2" target="n8"/>
+        <edge source="n2" target="n11"/>
+        <edge source="n2" target="n14"/>
+        <edge source="n2" target="n15"/>
+        <edge source="n17" target="n2"/>
+        <edge source="n2" target="n19"/>
+        <edge source="n2" target="n21"/>
+        <edge source="n21" target="n2"/>
+        <edge source="n22" target="n2"/>
+        <edge source="n2" target="n26"/>
+        <edge source="n6" target="n3"/>
+        <edge source="n9" target="n3"/>
+        <edge source="n20" target="n3"/>
+        <edge source="n23" target="n3"/>
+        <edge source="n3" target="n27"/>
+        <edge source="n27" target="n3"/>
+        <edge source="n4" target="n5"/>
+        <edge source="n4" target="n14"/>
+        <edge source="n4" target="n21"/>
+        <edge source="n4" target="n27"/>
+        <edge source="n7" target="n5"/>
+        <edge source="n5" target="n13"/>
+        <edge source="n5" target="n14"/>
+        <edge source="n5" target="n17"/>
+        <edge source="n5" target="n18"/>
+        <edge source="n5" target="n21"/>
+        <edge source="n21" target="n5"/>
+        <edge source="n5" target="n25"/>
+        <edge source="n25" target="n5"/>
+        <edge source="n7" target="n6"/>
+        <edge source="n6" target="n9"/>
+        <edge source="n6" target="n12"/>
+        <edge source="n17" target="n6"/>
+        <edge source="n6" target="n27"/>
+        <edge source="n9" target="n7"/>
+        <edge source="n7" target="n11"/>
+        <edge source="n7" target="n19"/>
+        <edge source="n20" target="n7"/>
+        <edge source="n7" target="n23"/>
+        <edge source="n26" target="n7"/>
+        <edge source="n27" target="n7"/>
+        <edge source="n17" target="n8"/>
+        <edge source="n8" target="n22"/>
+        <edge source="n29" target="n8"/>
+        <edge source="n9" target="n14"/>
+        <edge source="n14" target="n9"/>
+        <edge source="n9" target="n15"/>
+        <edge source="n15" target="n9"/>
+        <edge source="n21" target="n9"/>
+        <edge source="n22" target="n9"/>
+        <edge source="n9" target="n23"/>
+        <edge source="n9" target="n29"/>
+        <edge source="n29" target="n9"/>
+        <edge source="n11" target="n10"/>
+        <edge source="n12" target="n10"/>
+        <edge source="n27" target="n10"/>
+        <edge source="n10" target="n28"/>
+        <edge source="n11" target="n25"/>
+        <edge source="n11" target="n27"/>
+        <edge source="n13" target="n12"/>
+        <edge source="n16" target="n12"/>
+        <edge source="n18" target="n12"/>
+        <edge source="n12" target="n22"/>
+        <edge source="n12" target="n26"/>
+        <edge source="n26" target="n12"/>
+        <edge source="n14" target="n13"/>
+        <edge source="n15" target="n13"/>
+        <edge source="n13" target="n17"/>
+        <edge source="n13" target="n18"/>
+        <edge source="n22" target="n13"/>
+        <edge source="n13" target="n26"/>
+        <edge source="n28" target="n13"/>
+        <edge source="n29" target="n13"/>
+        <edge source="n14" target="n21"/>
+        <edge source="n24" target="n14"/>
+        <edge source="n14" target="n28"/>
+        <edge source="n19" target="n15"/>
+        <edge source="n22" target="n15"/>
+        <edge source="n26" target="n15"/>
+        <edge source="n29" target="n15"/>
+        <edge source="n16" target="n18"/>
+        <edge source="n16" target="n25"/>
+        <edge source="n16" target="n28"/>
+        <edge source="n19" target="n17"/>
+        <edge source="n17" target="n21"/>
+        <edge source="n22" target="n17"/>
+        <edge source="n17" target="n24"/>
+        <edge source="n24" target="n17"/>
+        <edge source="n25" target="n17"/>
+        <edge source="n29" target="n17"/>
+        <edge source="n18" target="n19"/>
+        <edge source="n23" target="n18"/>
+        <edge source="n25" target="n18"/>
+        <edge source="n26" target="n18"/>
+        <edge source="n29" target="n18"/>
+        <edge source="n20" target="n19"/>
+        <edge source="n23" target="n19"/>
+        <edge source="n25" target="n19"/>
+        <edge source="n20" target="n23"/>
+        <edge source="n21" target="n26"/>
+        <edge source="n26" target="n22"/>
+        <edge source="n24" target="n25"/>
+        <edge source="n27" target="n24"/>
+        <edge source="n27" target="n25"/>
+    </graph>
+</graphml>
