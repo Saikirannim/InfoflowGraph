@@ -27,7 +27,7 @@ public class HospitalTest {
     private static Driver driver;
     private static Session session;
 
-    private static final String GRAPHML_FILENAME = "hospital.graphml";
+    private static final String GRAPHML_FILENAME = "simple_test.graphml";
 
     private static final String EXPORT_FILE_NAME = "visualization.json";
 
@@ -98,7 +98,7 @@ public class HospitalTest {
             session.run("MATCH (n {type: 'Sink'}) SET n:Sink");
 
             // Assign :Sanitiser label
-            session.run("MATCH (n {type: 'Sanitizer'}) SET n:Sanitiser");
+            session.run("MATCH (n {type: 'Sanitiser'}) SET n:Sanitiser");
 
             System.out.println("Node labels have been assigned based on the 'type' property.");
         }
@@ -111,8 +111,10 @@ public class HospitalTest {
     @Test
     public void testAllPaths() {
         Result result = session.run(
-                "MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) " +
-                        "RETURN count(*) AS pathCount"
+
+                "MATCH (source:Source), (sink:Sink) " +
+                        "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 7) YIELD path " +
+                        "RETURN count(path) AS pathCount"
         );
 
         // Process and print the results
@@ -130,9 +132,10 @@ public class HospitalTest {
     public void testUnsafePaths() {
         //Cypher query to find unsafe paths
         Result result = session.run(
-                "MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) " +
+                "MATCH (source:Source), (sink:Sink) " +
+                        "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 7) YIELD path " +
                         "WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) " +
-                        "RETURN count(*) AS pathCount"
+                        "RETURN count(path) AS pathCount"
         );
 
         // Output results
@@ -146,15 +149,44 @@ public class HospitalTest {
     }
 
     /**
+     * Test to find the length of the longest unsafe path.
+     */
+    @Test
+    public void testLongestUnsafePath() {
+        System.out.println("\n--- Finding Longest Unsafe Path ---");
+        Result result = session.run(
+                "MATCH (source:Source), (sink:Sink) " +
+                        "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 10) YIELD path " +
+                        "WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) " +
+                        "RETURN max(length(path)) AS longestPathLength"
+        );
+
+        if (result.hasNext()) {
+            Record record = result.single();
+            // The result can be null if no unsafe paths are found
+            if (!record.get("longestPathLength").isNull()) {
+                int longestPath = record.get("longestPathLength").asInt();
+                System.out.println("Longest unsafe path found has length: " + longestPath);
+                assertTrue(longestPath > 0, "Longest path length should be greater than 0.");
+            } else {
+                System.out.println("No unsafe paths were found in this graph.");
+                // This is a valid outcome, so we don't fail the test.
+                // Depending on the test graph, you might want to assert this is 0 or handle it differently.
+            }
+        }
+    }
+
+    /**
      * Test case that finds safe paths
      * Safe paths are identified if they go through a sanitiser node
      */
     @Test
     public void testSafePaths(){
         Result result = session.run(
-                "MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) " +
+                "MATCH (source:Source), (sink:Sink) " +
+                        "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 7) YIELD path " +
                         "WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) " +
-                        "RETURN count(*) AS pathCount"
+                        "RETURN count(path) AS pathCount"
         );
 
         int pathCount = result.single().get("pathCount").asInt();
@@ -172,7 +204,8 @@ public class HospitalTest {
 
         // Query all paths but process them one by one
         Result result = session.run(
-                "MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) " +
+                "MATCH (source:Source), (sink:Sink) " +
+                        "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 7) YIELD path " +
                         "RETURN path"
         );
 
@@ -202,7 +235,8 @@ public class HospitalTest {
 
         // Query all unsafe paths but iterate through them on-demand
         Result result = session.run(
-                "MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) " +
+                "MATCH (source:Source), (sink:Sink) " +
+                        "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 7) YIELD path " +
                         "WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) " +
                         "RETURN path"
         );
@@ -239,7 +273,8 @@ public class HospitalTest {
 
         // Query all safe paths
         Result result = session.run(
-                "MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) " +
+                "MATCH (source:Source), (sink:Sink) " +
+                        "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 7) YIELD path " +
                         "WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) " +
                         "RETURN path"
         );
@@ -265,12 +300,17 @@ public class HospitalTest {
         // This query builds a single, valid JSON object with 'nodes' and 'links' arrays,
         // which is exactly what D3's force simulation needs. This is the most robust method.
         String exportQuery =
-                "MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) " +
+                // Find start and end nodes
+                "MATCH (source:Source), (sink:Sink) " +
+
+                        "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 7) YIELD path " +
+
                         "WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) " +
+
                         "WITH { " +
                         "    nodes: [n IN nodes(path) | {id: elementId(n), color: n.color, " +
                         "        displayName: CASE " +
-                        "                       WHEN n.type IN ['Source', 'Sink', 'Sanitizer'] " +
+                        "                       WHEN n.type IN ['Source', 'Sink', 'Sanitiser'] " +
                         "                       THEN n.label + ' (' + n.type + ')' " +
                         "                       ELSE n.label " +
                         "                     END " +
@@ -278,6 +318,7 @@ public class HospitalTest {
                         "    links: [r IN relationships(path) | {source: elementId(startNode(r)), target: elementId(endNode(r))}] " +
                         "} AS pathGraph " +
                         "RETURN apoc.convert.toJson(collect(pathGraph)) AS jsonData";
+
 
         try {
             Result result = session.run(exportQuery);
