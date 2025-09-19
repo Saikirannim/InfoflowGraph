@@ -1,5 +1,8 @@
 package nz.ac.vuw.ecs.graphflow.analysis.model;
 
+import java.util.List;
+import java.util.Map;
+
 public class DashboardData { //class for holding data
 
     private int totalNodes;
@@ -9,7 +12,17 @@ public class DashboardData { //class for holding data
     private int sinkCount;
     private int sanitiserCount;
     private int unsafePaths;
-    private int safePaths;
+
+    // Path length distribution for accurate charting (Phase 1 data)
+    private Map<Integer, Integer> pathLengthDistribution; // pathLength -> count
+
+    // Vulnerability data
+    private Map<String, Object> vulnerabilities;
+
+    // Visualization data for the unsafe path explorer (Phase 2 data - loaded on demand)
+    private List<PathVisualization> visualizationPaths;
+    private int totalUnsafePathsFound; // Total count before limiting for visualization
+    private int visualizationPathsReturned; // Actual count returned (limited for performance)
 
     @Override
     public String toString(){
@@ -20,8 +33,7 @@ public class DashboardData { //class for holding data
                 "Source Nodes: " + sourceCount + "\n" +
                 "Sink Nodes: " + sinkCount + "\n" +
                 "Sanitiser Nodes: " + sanitiserCount + "\n" +
-                "Unsafe Paths: " + unsafePaths + "\n" +
-                "Safe Paths: " + safePaths;
+                "Unsafe Paths: " + unsafePaths;
     }
 
    // getters and setters
@@ -80,15 +92,50 @@ public class DashboardData { //class for holding data
         this.unsafePaths = unsafePaths;
     }
 
-    public int getSafePaths() {
-        return safePaths;
+
+    // Getters and setters for visualization data
+    public List<PathVisualization> getVisualizationPaths() {
+        return visualizationPaths;
     }
 
-    public void setSafePaths(int safePaths) {
-        this.safePaths = safePaths;
+    public void setVisualizationPaths(List<PathVisualization> visualizationPaths) {
+        this.visualizationPaths = visualizationPaths;
+        // Update the count when paths are set
+        this.visualizationPathsReturned = visualizationPaths != null ? visualizationPaths.size() : 0;
     }
 
+    public int getTotalUnsafePathsFound() {
+        return totalUnsafePathsFound;
+    }
 
+    public void setTotalUnsafePathsFound(int totalUnsafePathsFound) {
+        this.totalUnsafePathsFound = totalUnsafePathsFound;
+    }
 
+    public int getVisualizationPathsReturned() {
+        return visualizationPathsReturned;
+    }
+
+    public void setVisualizationPathsReturned(int visualizationPathsReturned) {
+        this.visualizationPathsReturned = visualizationPathsReturned;
+    }
+
+    // Getters and setters for path length distribution
+    public Map<Integer, Integer> getPathLengthDistribution() {
+        return pathLengthDistribution;
+    }
+
+    public void setPathLengthDistribution(Map<Integer, Integer> pathLengthDistribution) {
+        this.pathLengthDistribution = pathLengthDistribution;
+    }
+
+    // Getters and setters for vulnerabilities
+    public Map<String, Object> getVulnerabilities() {
+        return vulnerabilities;
+    }
+
+    public void setVulnerabilities(Map<String, Object> vulnerabilities) {
+        this.vulnerabilities = vulnerabilities;
+    }
 
 }
