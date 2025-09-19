@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infograph - Security Analysis Tool</title>
+
+    <!-- External Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://d3js.org/d3.v5.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/visualization.css">
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="hidden">
+        <div class="spinner"></div>
+        <p>Loading and analyzing graph...</p>
+    </div>
+
+    <!-- Simple file selector popup -->
+    <div id="file-selector" class="hidden">
+        <div class="file-selector-content">
+            <p>Choose GraphML file:</p>
+            <select id="file-dropdown">
+                <option value="">Loading...</option>
+            </select>
+            <div class="file-selector-buttons">
+                <button id="cancel-file-selection" class="secondary-button">Cancel</button>
+                <button id="load-selected-file" class="load-button">Load</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application Container -->
+    <div id="app-container">
+        <!-- Top Navigation Bar -->
+        <header class="top-nav">
+            <div class="logo">
+                <h1>Infograph</h1>
+            </div>
+            <nav class="tabs">
+                <button id="tab-dashboard" class="tab-button active">Dashboard</button>
+                <button id="tab-full-graph" class="tab-button">Full Graph Explorer</button>
+                <button id="tab-unsafe-path" class="tab-button">Unsafe Path Explorer</button>
+            </nav>
+            <div class="graph-loader">
+                <button id="load-file-btn" class="load-button">Load GraphML File</button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main id="main-content">
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="view active">
+                <div id="dashboard-placeholder">
+                    <h2>Welcome to Infograph</h2>
+                    <p>Please load a graph to begin analyzing security vulnerabilities.</p>
+                </div>
+
+                <div id="dashboard-content" class="dashboard-grid hidden">
+                    <div class="dashboard-card">
+                        <h4>Graph Metrics</h4>
+                        <ul class="metric-list">
+                            <li class="metric-item">
+                                <i class="fa-regular fa-circle icon"></i>
+                                <div class="text">
+                                    <div class="value" id="total-nodes">520</div>
+                                    <div class="label">Total Nodes</div>
+                                </div>
+                            </li>
+                            <li class="metric-item">
+                                <i class="fa-solid fa-lines-leaning icon"></i>
+                                <div class="text">
+                                    <div class="value" id="total-relationships">5,148</div>
+                                    <div class="label">Total Relationships</div>
+                                </div>
+                            </li>
+                             <li class="metric-item">
+                                <i class="fa-solid fa-grip-lines icon"></i>
+                                <div class="text">
+                                    <div class="value" id="average-degree">19.8</div>
+                                    <div class="label">Average Degree</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="dashboard-card">
+                        <h4>Info Flow Components</h4>
+                        <div class="dual-content-card">
+                            <div class="chart-container">
+                                 <canvas id="components-chart"></canvas>
+                            </div>
+                            <div class="text-stats">
+                                <p><strong>Sources:</strong> <span id="sources-text">12</span></p>
+                                <p><strong>Sinks:</strong> <span id="sinks-text">8</span></p>
+                                <p><strong>Sanitisers:</strong> <span id="sanitisers-text">6</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h4>Vulnerability Analysis</h4>
+                        <ul class="metric-list">
+                            <li class="metric-item">
+                                <svg class="icon" style="fill: var(--color-red);" viewBox="0 0 24 24"><path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z" /></svg>
+                                <div class="text">
+                                    <div class="value" id="unsafe-paths-value">0</div>
+                                    <div class="label">Total Unsafe Paths</div>
+                                    <div class="description">(Analysis based on paths up to 7 hops)</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                     <div class="dashboard-card large">
+                        <h4>Unsafe Path Length Distribution</h4>
+                        <div class="line-chart-container">
+                            <canvas id="path-length-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="dashboard-card large">
+                        <h4>Top Vulnerability Points</h4>
+                        <ul class="metric-list text-only">
+                            <li class="metric-item" data-metric="riskiest-source">
+                                <i class="fa-solid fa-triangle-exclamation" style="color: #FFD43B;"></i>
+                                <div class="text-content">
+                                    <strong>Riskiest Source:</strong> Node ID 102 - (initiates 451 unsafe paths)
+                                </div>
+                            </li>
+                            <li class="metric-item" data-metric="vulnerable-sink">
+                                <i class="fa-solid fa-triangle-exclamation" style="color: #FFD43B;"></i>
+                                <div class="text-content">
+                                    <strong>Most Vulnerable Sink:</strong> Node ID 254 - (terminates 622 unsafe paths)
+                                </div>
+                            </li>
+                            <li class="metric-item" data-metric="choke-point">
+                                <i class="fa-solid fa-triangle-exclamation" style="color: #FFD43B;"></i>
+                                <div class="text-content">
+                                    <strong>Top Choke Point:</strong> Node ID 189 - (present in 890 unsafe paths)
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Full Graph Explorer View -->
+            <section id="full-graph-view" class="view">
+                <!-- Loading overlay for full graph visualization -->
+                <div id="full-graph-loading-overlay" class="hidden">
+                    <div class="spinner"></div>
+                    <p>Loading graph visualization...</p>
+                </div>
+
+                <!-- Side Menu for Graph Information -->
+                <aside id="full-graph-side-menu">
+                    <h3>Graph Information</h3>
+
+                    <div class="info-group">
+                        <label>Graph Statistics</label>
+                        <div class="stat-display">
+                            <div class="stat-row">
+                                <span class="stat-label">Total Nodes:</span>
+                                <span id="total-nodes-count" class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Total Edges:</span>
+                                <span id="total-edges-count" class="stat-value">0</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Graph File:</span>
+                                <span id="graph-type-info" class="stat-value">None</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-group">
+                        <label>View Controls</label>
+                        <div class="control-buttons">
+                            <button id="full-graph-zoom-in" class="control-button">
+                                <i class="fa-solid fa-plus"></i>
+                                Zoom In
+                            </button>
+                            <button id="full-graph-zoom-out" class="control-button">
+                                <i class="fa-solid fa-minus"></i>
+                                Zoom Out
+                            </button>
+                            <button id="full-graph-reset-zoom" class="control-button">
+                                <i class="fa-solid fa-expand"></i>
+                                Reset View
+                            </button>
+                            <button id="full-graph-center" class="control-button">
+                                <i class="fa-solid fa-crosshairs"></i>
+                                Center Graph
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="info-group">
+                        <label>Node Types</label>
+                        <div class="legend-items">
+                            <div class="legend-item">
+                                <div class="legend-color source"></div>
+                                <span>Source</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color sink"></div>
+                                <span>Sink</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color sanitizer"></div>
+                                <span>Sanitizer</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color regular"></div>
+                                <span>Internal</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Full Graph Canvas Container -->
+                <div id="full-graph-canvas-container">
+                    <canvas id="full-graph-canvas"></canvas>
+                    <div id="full-graph-placeholder" class="placeholder-text">
+                        Load a GraphML file to visualize the complete graph structure
+                    </div>
+                </div>
+            </section>
+
+            <!-- Unsafe Path Explorer View -->
+            <section id="unsafe-path-view" class="view">
+                <!-- Loading overlay for path visualization -->
+                <div id="path-loading-overlay" class="hidden">
+                    <div class="spinner"></div>
+                    <p>Loading unsafe paths visualization...</p>
+                </div>
+
+                <!-- Side Menu for Filters -->
+                <aside id="side-menu">
+                    <h3>Filter Unsafe Paths</h3>
+                    <div class="filter-group">
+                        <label for="path-length-select">Path Length</label>
+                        <select id="path-length-select">
+                            <option value="">Any Length</option>
+                            <option value="2">2 hops</option>
+                            <option value="3">3 hops</option>
+                            <option value="4">4 hops</option>
+                            <option value="5">5 hops</option>
+                            <option value="6">6 hops</option>
+                            <option value="7">7 hops</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="source-node">From Source:</label>
+                        <select id="source-node">
+                            <option value="">Any Source</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="sink-node">To Sink:</label>
+                        <select id="sink-node">
+                            <option value="">Any Sink</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="contain-node">Path must contain node:</label>
+                        <input type="text" id="contain-node" placeholder="Enter Node ID (e.g., n189)">
+                    </div>
+                    <div class="action-buttons">
+                        <button id="apply-filters-btn" class="primary">Apply Filters</button>
+                        <button id="clear-filters-btn" class="secondary">Clear Filters</button>
+                    </div>
+                </aside>
+
+                <!-- Visualization Canvas -->
+                <div id="canvas-container">
+                    <canvas id="path-visualization-canvas"></canvas>
+                    <div id="canvas-placeholder" class="placeholder-text">
+                        Load a graph and switch to this view to explore unsafe paths
+                    </div>
+                </div>
+
+                <!-- Path Information Panel -->
+                <div id="path-info">
+                    <p><strong>Path Length:</strong> 0 hops</p>
+                    <p><strong>Nodes:</strong> 0</p>
+                </div>
+
+                <!-- Path Navigator -->
+                <div id="path-navigator">
+                    <button id="back-path-btn" class="nav-button">← Back</button>
+                    <span id="path-counter-span" class="clickable-counter">No paths loaded</span>
+                    <button id="next-path-btn" class="nav-button">Next →</button>
+                </div>
+
+                <!-- Node Information Popup -->
+                <div id="node-info-popup" class="hidden">
+                    <div class="node-popup-content">
+                        <div class="popup-header">
+                            <h3 id="node-popup-title">Node Information</h3>
+                            <button id="close-node-popup" class="close-popup-btn">&times;</button>
+                        </div>
+                        <div class="popup-body">
+                            <div class="node-detail">
+                                <strong>Node ID:</strong> <span id="node-id-value">-</span>
+                            </div>
+                            <div class="node-detail">
+                                <strong>Node Type:</strong> <span id="node-type-value">-</span>
+                            </div>
+                            <div class="node-detail">
+                                <strong>Display Name:</strong> <span id="node-display-value">-</span>
+                            </div>
+                            <div class="node-detail">
+                                <strong>Position in Path:</strong> <span id="node-position-value">-</span>
+                            </div>
+                            <div class="node-detail">
+                                <strong>Connected Nodes:</strong> <span id="node-connections-value">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- JavaScript Modules -->
+    <script src="js/main.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/visualization.js"></script>
+    <script src="js/fullGraphVisualization.js"></script>
+    <script src="js/pagination.js"></script>
+</body>
+</html>
