@@ -1,0 +1,227 @@
+/* Visualization Styles - D3.js Canvas & Path Visualization */
+
+/* Full Graph Explorer Layout */
+#full-graph-view {
+    display: flex;
+    height: 100%;
+    padding-top: 0;
+    margin-top: 0;
+}
+
+#full-graph-side-menu {
+    width: 280px;
+    min-width: 280px;
+    background: var(--secondary-bg);
+    border-right: 1px solid var(--border-color);
+    padding: 20px;
+    overflow-y: auto;
+    box-shadow: var(--shadow);
+}
+
+#full-graph-side-menu h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 1.2em;
+    color: var(--primary-text);
+    border-bottom: 2px solid var(--accent-color);
+    padding-bottom: 8px;
+}
+
+#full-graph-canvas-container {
+    flex: 1;
+    position: relative;
+    background: var(--primary-bg);
+    overflow: hidden;
+}
+
+#full-graph-side-menu .info-group {
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+#full-graph-side-menu .info-group:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+#full-graph-side-menu .info-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--primary-text);
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+#full-graph-side-menu .stat-display {
+    background: var(--primary-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 12px;
+}
+
+#full-graph-side-menu .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+#full-graph-side-menu .stat-row:last-child {
+    border-bottom: none;
+}
+
+#full-graph-side-menu .stat-label {
+    font-size: 0.9em;
+    color: var(--secondary-text);
+    font-weight: 500;
+}
+
+#full-graph-side-menu .stat-value {
+    font-size: 0.9em;
+    font-weight: 600;
+    color: var(--primary-text);
+    background: var(--secondary-bg);
+    padding: 2px 8px;
+    border-radius: 3px;
+    min-width: 60px;
+    text-align: center;
+}
+
+#full-graph-side-menu .control-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#full-graph-side-menu .control-button {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    background: var(--primary-bg);
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    font-size: 0.9em;
+    font-weight: 500;
+    color: var(--primary-text);
+    transition: all 0.2s ease;
+}
+
+#full-graph-side-menu .control-button:hover {
+    background: var(--accent-color);
+    color: white;
+    border-color: var(--accent-color);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow);
+}
+
+#full-graph-side-menu .control-button:active {
+    transform: translateY(0);
+}
+
+#full-graph-side-menu .control-button i {
+    font-size: 1em;
+}
+
+/* Fix canvas positioning */
+#full-graph-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+}
+
+#full-graph-canvas:active {
+    cursor: grabbing;
+}
+
+/* Ensure views don't interfere with each other */
+#full-graph-view.active {
+    display: flex;
+}
+
+#unsafe-path-view.active {
+    display: flex;
+}
+
+/* Ensure non-active views are properly hidden */
+.view:not(.active) {
+    display: none !important;
+}
+
+/* Legend colors to match visualization */
+.legend-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    margin-right: 8px;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.legend-color.source {
+    background-color: #3b82f6; /* Blue - matches Source nodes */
+}
+
+.legend-color.sink {
+    background-color: #f97316; /* Orange - matches Sink nodes */
+}
+
+.legend-color.sanitizer {
+    background-color: #10b981; /* Green - matches Sanitizer nodes */
+}
+
+.legend-color.regular {
+    background-color: #6b7280; /* Gray - matches Internal nodes */
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.9em;
+    color: var(--primary-text);
+}
+
+/* Canvas styles for path visualization - relative to canvas container */
+#path-visualization-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #f5f5f5;
+    display: none; /* Initially hidden until data is loaded */
+    z-index: 1; /* Behind other UI elements */
+}
+
+#canvas-placeholder {
+    display: flex; /* Use flex for centering */
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 400px;
+}
+
+.canvas-ready #path-visualization-canvas {
+    display: block;
+}
+
+.canvas-ready #canvas-placeholder {
+    display: none;
+}
+
+
+
+
+
+
