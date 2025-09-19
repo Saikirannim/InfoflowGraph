@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?><graphml xmlns="http://graphml.graphdrawing.org/xmlns" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <key id="key0" for="node" attr.name="label" attr.type="string"/>
+    <key id="key1" for="node" attr.name="type" attr.type="string"/>
+    <graph edgedefault="directed">
+        <node id="n0">
+            <data key="key0">ui-webapp</data>
+            <data key="key1">Source</data>
+        </node>
+        <node id="n1">
+            <data key="key0">api-gateway</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n2">
+            <data key="key0">auth-service</data>
+            <data key="key1">Sanitiser</data>
+        </node>
+        <node id="n3">
+            <data key="key0">user-db</data>
+            <data key="key1">Sink</data>
+        </node>
+        <node id="n4">
+            <data key="key0">logging-service</data>
+            <data key="key1">Internal</data>
+        </node>
+         <node id="n5">
+            <data key="key0">logging-service</data>
+            <data key="key1">Internal</data>
+        </node>
+         <node id="n6">
+            <data key="key0">logging-service</data>
+            <data key="key1">Internal</data>
+        </node>
+         <node id="n7">
+            <data key="key0">logging-service</data>
+            <data key="key1">Internal</data>
+        </node>
+        <edge source="n0" target="n1"/>
+        <edge source="n1" target="n2"/>
+        <edge source="n2" target="n3"/>
+        <edge source="n0" target="n4"/>
+        <edge source="n4" target="n5"/>
+        <edge source="n5" target="n3"/>
+        <edge source="n0" target="n6"/>
+        <edge source="n6" target="n7"/>
+        <edge source="n7" target="n3"/>
+    </graph>
+</graphml>
