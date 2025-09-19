@@ -1,0 +1,245 @@
+/* Dashboard Styles - Dashboard View & Components */
+
+/* Dashboard View Layout */
+#dashboard-view {
+    padding: 30px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    height: 100%;
+}
+
+.dashboard-grid {
+    display: none; /* Initially hidden */
+    grid-template-columns: repeat(3, 1fr); /* 3 equal columns */
+    grid-auto-rows: minmax(280px, auto); /* Consistent row heights */
+    gap: 25px;
+}
+
+.dashboard-grid.visible {
+    display: grid; /* Becomes visible */
+}
+
+#dashboard-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    color: var(--secondary-text);
+}
+
+#dashboard-placeholder h2 {
+    font-size: 2em;
+}
+
+#dashboard-placeholder p {
+    font-size: 1.2em;
+    max-width: 400px;
+}
+
+/* Dashboard Cards */
+.dashboard-card {
+    background: var(--secondary-bg);
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 280px; /* Ensure consistent card heights */
+    justify-content: space-between;
+}
+
+.dashboard-card.large {
+    grid-column: 1 / -1;
+}
+
+.dashboard-card h4 {
+    margin-top: 0;
+    color: var(--header-bg);
+    font-size: 1.2em;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 10px;
+}
+
+.dashboard-card p {
+    margin: 10px 0;
+    line-height: 1.6;
+}
+
+/* Chart Containers */
+.chart-container {
+    position: relative;
+    margin: auto;
+    height: 180px;
+    width: 180px;
+}
+
+.line-chart-container {
+    position: relative;
+    height: 250px;
+    margin-top: 20px;
+}
+
+/* Metrics List */
+.metric-list {
+    list-style: none;
+    padding: 0;
+    margin: auto 0;
+}
+
+.metric-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 25px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.metric-item:hover {
+    background-color: var(--hover-color, rgba(0, 0, 0, 0.05));
+}
+
+.metric-item:last-child {
+    margin-bottom: 0;
+}
+
+.metric-item .icon {
+    margin-right: 15px;
+    fill: var(--accent-color);
+    width: 32px;
+    height: 32px;
+}
+
+/* Font Awesome icon styling for metric items */
+.metric-item .fa-solid.icon,
+.metric-item .fa-regular.icon {
+    color: var(--accent-color);
+    font-size: 32px;
+    width: 32px;
+    text-align: center;
+}
+
+.metric-item .text .value {
+    font-size: 1.8em;
+    font-weight: bold;
+    color: var(--header-bg);
+}
+
+.metric-item .text .label {
+    color: var(--secondary-text);
+}
+
+.metric-item .text .description {
+    font-size: 0.9em;
+    color: var(--secondary-text);
+    margin-top: 5px;
+}
+
+/* Text-only vulnerability format */
+.metric-list.text-only .metric-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    background-color: var(--card-bg, #ffffff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 8px;
+}
+
+.metric-list.text-only .metric-item:hover {
+    background-color: var(--hover-color, #f8fafc);
+    border-color: var(--accent-color, #3b82f6);
+}
+
+.metric-list.text-only .text-content {
+    font-size: 1.1em;
+    line-height: 1.4;
+    color: var(--text-color, #1f2937);
+}
+
+.metric-list.text-only .text-content strong {
+    color: var(--header-bg, #1f2937);
+    font-weight: 600;
+}
+
+.metric-list.text-only .metric-item .fa-triangle-exclamation {
+    margin-right: 12px;
+    font-size: 1.2em;
+    flex-shrink: 0;
+}
+
+/* Special Chart Styling */
+.chart-legend {
+    display: flex;
+    justify-content: center;
+    margin-top: 15px;
+    gap: 20px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9em;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}
+
+/* Dual Content Card - from prototype */
+.dual-content-card {
+     display: flex;
+     gap: 20px;
+     align-items: center;
+     justify-content: center;
+     margin-top: auto;
+     margin-bottom: auto;
+}
+
+.dual-content-card .text-stats {
+    flex-basis: 50%;
+    text-align: center;
+}
+
+.dual-content-card .text-stats p {
+    font-size: 1.1em;
+    margin: 15px 0;
+}
+
+.analysis-scope-note {
+    font-style: italic;
+    font-size: 0.9em;
+    color: var(--secondary-text);
+    margin-top: 10px !important;
+}
+
+/* Dashboard Animation */
+.dashboard-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* Vulnerability Text Styling */
+.vulnerability-text {
+    padding: 12px;
+    font-size: 1.1em;
+    font-weight: bold;
+    line-height: 1.5;
+    color: var(--primary-text);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.vulnerability-text strong {
+    color: var(--accent-color);
+    font-weight: 700;
+}
