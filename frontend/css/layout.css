@@ -69,7 +69,7 @@ body {
     display: block;
 }
 
-#unsafe-path-view, #full-graph-view {
+#unsafe-path-view, #safe-path-view, #full-graph-view {
     position: relative;
     height: 100%;
 }
@@ -79,8 +79,13 @@ body {
     display: flex;
 }
 
+/* Safe Path View Layout */
+#safe-path-view {
+    display: flex;
+}
+
 /* Static Side Menu */
-#side-menu {
+#side-menu, #safe-side-menu {
     width: var(--sidebar-width);
     height: 100%;
     background: var(--secondary-bg);
@@ -96,14 +101,14 @@ body {
 
 /* Enhanced Responsive side menu */
 @media (max-width: 1400px) {
-    #side-menu {
+    #side-menu, #safe-side-menu {
         width: 280px;
         padding: 18px;
     }
 }
 
 @media (max-width: 1200px) {
-    #side-menu {
+    #side-menu, #safe-side-menu {
         width: 260px;
         padding: 15px;
     }
@@ -115,10 +120,18 @@ body {
     #unsafe-path-view #canvas-container {
         height: calc(100vh - var(--header-height) - 320px);
     }
+
+    #safe-path-view {
+        flex-direction: column;
+    }
+
+    #safe-path-view #safe-canvas-container {
+        height: calc(100vh - var(--header-height) - 320px);
+    }
 }
 
 @media (max-width: 1000px) {
-    #side-menu {
+    #side-menu, #safe-side-menu {
         width: 240px;
         padding: 15px 18px;
     }
@@ -126,10 +139,14 @@ body {
     #unsafe-path-view #canvas-container {
         height: calc(100vh - var(--header-height) - 310px);
     }
+
+    #safe-path-view #safe-canvas-container {
+        height: calc(100vh - var(--header-height) - 310px);
+    }
 }
 
 @media (max-width: 900px) {
-    #side-menu {
+    #side-menu, #safe-side-menu {
         width: 100%;
         height: auto;
         max-height: 300px;
@@ -140,7 +157,7 @@ body {
         overflow-y: auto;
     }
 
-    #side-menu h3 {
+    #side-menu h3, #safe-side-menu h3 {
         margin-top: 0;
         margin-bottom: 15px;
         font-size: 1.1em;
@@ -164,10 +181,14 @@ body {
     #unsafe-path-view #canvas-container {
         height: calc(100vh - var(--header-height) - 300px);
     }
+
+    #safe-path-view #safe-canvas-container {
+        height: calc(100vh - var(--header-height) - 300px);
+    }
 }
 
 @media (max-width: 768px) {
-    #side-menu {
+    #side-menu, #safe-side-menu {
         padding: 12px 18px;
         max-height: 280px;
     }
@@ -175,10 +196,14 @@ body {
     #unsafe-path-view #canvas-container {
         height: calc(100vh - var(--header-height) - 280px);
     }
+
+    #safe-path-view #safe-canvas-container {
+        height: calc(100vh - var(--header-height) - 280px);
+    }
 }
 
 @media (max-width: 600px) {
-    #side-menu {
+    #side-menu, #safe-side-menu {
         padding: 10px 15px;
         max-height: 260px;
     }
@@ -210,10 +235,14 @@ body {
     #unsafe-path-view #canvas-container {
         height: calc(100vh - var(--header-height) - 260px);
     }
+
+    #safe-path-view #safe-canvas-container {
+        height: calc(100vh - var(--header-height) - 260px);
+    }
 }
 
 @media (max-width: 480px) {
-    #side-menu {
+    #side-menu, #safe-side-menu {
         padding: 8px 12px;
         max-height: 240px;
     }
@@ -245,6 +274,10 @@ body {
     #unsafe-path-view #canvas-container {
         height: calc(100vh - var(--header-height) - 240px);
     }
+
+    #safe-path-view #safe-canvas-container {
+        height: calc(100vh - var(--header-height) - 240px);
+    }
 }
 
 /* Canvas Container - takes remaining space */
@@ -254,7 +287,13 @@ body {
     overflow: hidden;
 }
 
-#side-menu h3 {
+#safe-path-view #safe-canvas-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+#side-menu h3, #safe-side-menu h3 {
     margin-top: 0;
     margin-bottom: 20px;
     color: var(--primary-text);

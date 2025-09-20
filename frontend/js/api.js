@@ -113,5 +113,47 @@ const API = {
             console.error(`Error fetching GraphML file ${filename}:`, error);
             throw error;
         }
+    },
+
+    /**
+     * Load a specific page of safe paths
+     * @param {number} page - Page number (0-based)
+     * @param {Object} filters - Filter options
+     * @returns {Promise<Object>} Page data with safe paths
+     */
+    async loadSafePathsPage(page, filters = {}) {
+        try {
+            const params = new URLSearchParams({
+                page: page.toString(),
+                size: AppState.pageSize.toString()
+            });
+
+            // Add filters to query params
+            if (filters.pathLength) {
+                params.append('pathLength', filters.pathLength);
+            }
+            if (filters.sourceId) {
+                params.append('sourceId', filters.sourceId);
+            }
+            if (filters.sinkId) {
+                params.append('sinkId', filters.sinkId);
+            }
+            if (filters.containsNodeId) {
+                params.append('containsNodeId', filters.containsNodeId);
+            }
+
+            const response = await fetch(`/safe-paths?${params.toString()}`);
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+
+            const data = await response.json();
+            return data;
+
+        } catch (error) {
+            console.error(`Error loading safe paths page ${page}:`, error);
+            throw error;
+        }
     }
 };

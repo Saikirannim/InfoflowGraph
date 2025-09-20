@@ -86,59 +86,27 @@ const Pagination = {
         // Load first page of paths
         const firstPage = await this.loadPathsPage(0);
 
-        console.log('FIRST PAGE LOADED:', {
-            success: !!firstPage,
-            pathsCount: firstPage?.paths?.length || 0,
-            totalCount: firstPage?.totalCount || 0,
-            pageSize: firstPage?.pageSize || 0,
-            samplePath: firstPage?.paths?.[0] ? {
-                nodes: firstPage.paths[0].nodes?.length,
-                links: firstPage.paths[0].links?.length
-            } : null
-        });
 
         if (!firstPage || firstPage.paths.length === 0) {
-            console.error('FAILED TO LOAD FIRST PAGE OF PATHS');
             return;
         }
 
         // Set up paths for current page
-        console.log('SETTING UP PATHS FOR CURRENT PAGE');
         AppState.allPaths = firstPage.paths;
         AppState.currentPage = 0;
         AppState.currentPathIndex = 0;
         AppState.totalPaths = AppState.allPaths.length;
 
-        console.log('PATH SETUP COMPLETED:', {
-            allPathsLength: AppState.allPaths.length,
-            currentPage: AppState.currentPage,
-            currentPathIndex: AppState.currentPathIndex,
-            totalPaths: AppState.totalPaths,
-            totalUnsafePaths: AppState.totalUnsafePaths
-        });
-
         // Initialize D3 visualization
-        console.log('CALLING VISUALIZATION INITIALIZATION');
         Visualization.initializeVisualization();
-
-        console.log('UPDATING PATH COUNTER');
         this.updatePathCounter();
-
-        console.log('UPDATING NAVIGATION BUTTONS');
         this.updateNavigationButtons();
 
-        console.log('POPULATING FILTER DROPDOWNS');
         this.populateFilterDropdowns(firstPage);
 
-        console.log('CHECKING IF NEXT PAGE PRELOAD NEEDED');
         if (AppState.totalUnsafePaths > AppState.pageSize) {
-            console.log(' PRELOADING PAGE 1');
             this.loadPathsPage(1); // Preload next page
-        } else {
-            console.log(' NO ADDITIONAL PAGES TO PRELOAD');
         }
-
-        console.log(' LAZY LOADING INITIALIZATION COMPLETED');
     },
 
     /**

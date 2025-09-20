@@ -358,15 +358,6 @@ const Visualization = {
         ctx.save();
         ctx.clearRect(0, 0, AppState.width, AppState.height);
 
-        // Sample node positions for debugging (only on first few ticks)
-        if (this.tickCount <= 5) {
-            const sampleNodes = graph.nodes.slice(0, 3).map(node => ({
-                id: node.id,
-                x: node.x,
-                y: node.y,
-                displayName: node.displayName
-            }));
-        }
 
         // Check for extreme positions (potential bug indicator)
         let extremeNodes = 0;

@@ -8,8 +8,8 @@ const Navigation = {
     init() {
         console.log('Initializing Navigation...');
         // Set up tab arrays after DOM is ready
-        this.allTabs = [DOM.tabDashboard, DOM.tabFullGraph, DOM.tabUnsafePath];
-        this.allViews = [DOM.viewDashboard, DOM.viewFullGraph, DOM.viewUnsafePath];
+        this.allTabs = [DOM.tabDashboard, DOM.tabFullGraph, DOM.tabUnsafePath, DOM.tabSafePath];
+        this.allViews = [DOM.viewDashboard, DOM.viewFullGraph, DOM.viewUnsafePath, DOM.viewSafePath];
 
         this.setupTabListeners();
         this.setupMenuListeners();
@@ -21,6 +21,7 @@ const Navigation = {
         DOM.tabDashboard.addEventListener('click', () => this.handleTabClick(DOM.tabDashboard, DOM.viewDashboard));
         DOM.tabFullGraph.addEventListener('click', () => this.handleTabClick(DOM.tabFullGraph, DOM.viewFullGraph));
         DOM.tabUnsafePath.addEventListener('click', () => this.handleTabClick(DOM.tabUnsafePath, DOM.viewUnsafePath));
+        DOM.tabSafePath.addEventListener('click', () => this.handleTabClick(DOM.tabSafePath, DOM.viewSafePath));
     },
 
     setupMenuListeners() {
@@ -30,7 +31,6 @@ const Navigation = {
     setupFileListeners() {
         // Simple file selector
         DOM.loadFileBtn.addEventListener('click', async () => {
-            console.log('Load file button clicked'); // Debug
             DOM.fileSelector.classList.remove('hidden');
             await this.loadFileDropdown();
         });
@@ -61,13 +61,23 @@ const Navigation = {
                 DOM.nodeInfoPopup.classList.add('hidden');
             }
         });
+
+        // Safe path node info popup close button
+        DOM.closeSafeNodePopupBtn.addEventListener('click', () => {
+            DOM.safeNodeInfoPopup.classList.add('hidden');
+        });
+
+        // Close safe path popup when clicking outside
+        DOM.safeNodeInfoPopup.addEventListener('click', (event) => {
+            if (event.target === DOM.safeNodeInfoPopup) {
+                DOM.safeNodeInfoPopup.classList.add('hidden');
+            }
+        });
     },
 
     async loadFileDropdown() {
         try {
-            console.log('Loading file dropdown...'); // Debug
             const files = await API.getAvailableFiles();
-            console.log('Files received:', files); // Debug
             DOM.fileDropdown.innerHTML = '<option value="">Choose GraphML file...</option>';
 
             files.forEach(filename => {
@@ -76,9 +86,8 @@ const Navigation = {
                 option.textContent = filename;
                 DOM.fileDropdown.appendChild(option);
             });
-            console.log('File dropdown populated successfully'); // Debug
         } catch (error) {
-            console.error('Error loading file dropdown:', error); // Debug
+            console.error('Error loading file dropdown:', error);
             DOM.fileDropdown.innerHTML = '<option value="">Error loading files</option>';
         }
     },
@@ -97,6 +106,9 @@ const Navigation = {
 
             // Store unsafe paths count globally for visualization
             AppState.totalUnsafePaths = result.unsafePaths || 0;
+
+            // Store safe paths count globally for visualization
+            AppState.totalSafePaths = result.safePaths || 0;
 
             // Reset visualization state for new graph
             Navigation.resetVisualizationState();
@@ -126,6 +138,21 @@ const Navigation = {
                     Pagination.hideNoResultsMessage();
                 }
 
+                // Also clear safe path state and hide any safe path messages
+                AppState.currentSafePage = 0;
+                AppState.currentSafePathIndex = 0;
+                AppState.safePathCache.clear();
+
+                // Hide any lingering "no safe results found" popup
+                if (SafePagination.hideNoResultsMessage) {
+                    SafePagination.hideNoResultsMessage();
+                }
+
+                // Hide any lingering "no safe paths" popup
+                if (SafePagination.hideNoSafePathsMessage) {
+                    SafePagination.hideNoSafePathsMessage();
+                }
+
                 // Hide any lingering "no unsafe paths" popup
                 if (Pagination.hideNoUnsafePathsMessage) {
                     Pagination.hideNoUnsafePathsMessage();
@@ -152,6 +179,15 @@ const Navigation = {
             // Clear all filters when leaving Unsafe Path Explorer
             if (typeof Pagination !== 'undefined' && Pagination.clearFilters) {
                 Pagination.clearFilters();
+            }
+        }
+
+        // Clear filters when switching away from Safe Path Explorer
+        // But not during graph loading to avoid null reference errors
+        if (currentActiveView && currentActiveView.id === 'safe-path-view' && activeView.id !== 'safe-path-view' && !this.isLoadingGraph) {
+            // Clear all filters when leaving Safe Path Explorer
+            if (typeof SafePagination !== 'undefined' && SafePagination.clearFilters) {
+                SafePagination.clearFilters();
             }
         }
 
@@ -229,6 +265,50 @@ const Navigation = {
                 } else {
                     // Paths are already loaded, just ensure proper display
                     this.hidePathLoadingState();
+                }
+            }, 50);
+        }
+
+        // Special handling for safe path view
+        if (activeView === DOM.viewSafePath) {
+            // Show loading overlay if we have safe paths to load but haven't loaded them yet
+            if (AppState.totalSafePaths > 0 && AppState.allSafePaths.length === 0) {
+                this.showSafePathLoadingState();
+            }
+
+            setTimeout(() => {
+                // Force a layout recalculation
+                const container = document.getElementById('safe-canvas-container');
+
+                if (container) {
+                    container.style.display = 'none';
+                    const beforeReflow = container.offsetHeight;
+                    container.style.display = '';
+                    const afterReflow = container.offsetHeight;
+                }
+
+                SafeVisualization.resizeCanvas();
+
+                // Initialize visualization with lazy loading if not already done
+                if (AppState.allSafePaths.length === 0 && AppState.totalSafePaths > 0) {
+                    // Initialize and hide loading when done
+                    SafePagination.initializeVisualizationWithLazyLoading()
+                        .then(() => {
+                            this.hideSafePathLoadingState();
+                        })
+                        .catch((error) => {
+                            console.error('Safe visualization failed, hiding loading overlay:', error);
+                            this.hideSafePathLoadingState();
+                        });
+                } else if (AppState.totalSafePaths === 0) {
+                    // Show styled message for no safe paths
+                    this.hideSafePathLoadingState();
+                    if (typeof SafePagination !== 'undefined' && SafePagination.showNoSafePathsMessage) {
+                        SafePagination.showNoSafePathsMessage();
+                    }
+                } else {
+                    // Paths are already loaded, just ensure proper display
+                    this.hideSafePathLoadingState();
                 }
             }, 50);
         }
@@ -321,6 +401,58 @@ const Navigation = {
         console.log('Path loading state hidden');
     },
 
+    /**
+     * Show synchronized loading state for safe path visualization
+     */
+    showSafePathLoadingState() {
+        // Show loading overlay
+        const safePathLoadingOverlay = document.getElementById('safe-path-loading-overlay');
+        if (safePathLoadingOverlay) {
+            safePathLoadingOverlay.classList.remove('hidden');
+        }
+
+        // Hide canvas and show placeholder
+        const canvas = document.getElementById('safe-path-visualization-canvas');
+        const placeholder = document.getElementById('safe-canvas-placeholder');
+
+        if (canvas) canvas.style.display = 'none';
+        if (placeholder) {
+            placeholder.style.display = 'flex';
+            placeholder.textContent = 'Loading safe paths visualization...';
+        }
+
+        console.log('Safe path loading state shown');
+    },
+
+    /**
+     * Hide synchronized loading state for safe path visualization
+     */
+    hideSafePathLoadingState() {
+        // Hide loading overlay
+        const safePathLoadingOverlay = document.getElementById('safe-path-loading-overlay');
+        if (safePathLoadingOverlay) {
+            safePathLoadingOverlay.classList.add('hidden');
+        }
+
+        // Show canvas and update placeholder
+        const canvas = document.getElementById('safe-path-visualization-canvas');
+        const placeholder = document.getElementById('safe-canvas-placeholder');
+
+        if (canvas) canvas.style.display = 'block';
+        if (placeholder) {
+            if (AppState.allSafePaths && AppState.allSafePaths.length > 0) {
+                placeholder.style.display = 'none';
+            } else {
+                placeholder.style.display = 'flex';
+                placeholder.textContent = AppState.totalSafePaths === 0
+                    ? 'No safe paths found in this graph'
+                    : 'Load a graph and switch to this view to explore safe paths';
+            }
+        }
+
+        console.log('Safe path loading state hidden');
+    },
+
 
     /**
      * Close all open popups when switching tabs
@@ -334,13 +466,21 @@ const Navigation = {
             DOM.nodeInfoPopup.style.visibility = '';
         }
 
+        // Close safe path node info popup specifically
+        if (DOM.safeNodeInfoPopup) {
+            DOM.safeNodeInfoPopup.classList.add('hidden');
+            // Reset any inline styles that might have been applied
+            DOM.safeNodeInfoPopup.style.display = '';
+            DOM.safeNodeInfoPopup.style.visibility = '';
+        }
+
         // Close file selector popup
         if (DOM.fileSelector) {
             DOM.fileSelector.classList.add('hidden');
         }
 
         // Only target specific known popups to avoid breaking styling
-        const specificPopups = document.querySelectorAll('#node-info-popup, #file-selector');
+        const specificPopups = document.querySelectorAll('#node-info-popup, #safe-node-info-popup, #file-selector');
         specificPopups.forEach(popup => {
             if (!popup.classList.contains('hidden')) {
                 popup.classList.add('hidden');
