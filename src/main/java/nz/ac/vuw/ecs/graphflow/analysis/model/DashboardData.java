@@ -12,6 +12,7 @@ public class DashboardData { //class for holding data
     private int sinkCount;
     private int sanitiserCount;
     private int unsafePaths;
+    private int safePaths;
 
     // Path length distribution for accurate charting (Phase 1 data)
     private Map<Integer, Integer> pathLengthDistribution; // pathLength -> count
@@ -33,7 +34,8 @@ public class DashboardData { //class for holding data
                 "Source Nodes: " + sourceCount + "\n" +
                 "Sink Nodes: " + sinkCount + "\n" +
                 "Sanitiser Nodes: " + sanitiserCount + "\n" +
-                "Unsafe Paths: " + unsafePaths;
+                "Unsafe Paths: " + unsafePaths + "\n" +
+                "Safe Paths: " + safePaths;
     }
 
    // getters and setters
@@ -90,6 +92,14 @@ public class DashboardData { //class for holding data
 
     public void setUnsafePaths(int unsafePaths) {
         this.unsafePaths = unsafePaths;
+    }
+
+    public int getSafePaths() {
+        return safePaths;
+    }
+
+    public void setSafePaths(int safePaths) {
+        this.safePaths = safePaths;
     }
 
 
