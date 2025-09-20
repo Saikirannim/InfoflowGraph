@@ -85,13 +85,6 @@ public class DashboardDataTest {
         assertEquals(0, data.getVisualizationPathsReturned());
     }
 
-    @Test
-    @DisplayName("Test total unsafe paths found")
-    public void testTotalUnsafePathsFound() {
-        DashboardData data = new DashboardData();
-        data.setTotalUnsafePathsFound(100);
-        assertEquals(100, data.getTotalUnsafePathsFound());
-    }
 
     @Test
     @DisplayName("Test toString method")

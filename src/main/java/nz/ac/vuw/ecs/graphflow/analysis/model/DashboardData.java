@@ -118,16 +118,8 @@ public class DashboardData { //class for holding data
         return totalUnsafePathsFound;
     }
 
-    public void setTotalUnsafePathsFound(int totalUnsafePathsFound) {
-        this.totalUnsafePathsFound = totalUnsafePathsFound;
-    }
-
     public int getVisualizationPathsReturned() {
         return visualizationPathsReturned;
-    }
-
-    public void setVisualizationPathsReturned(int visualizationPathsReturned) {
-        this.visualizationPathsReturned = visualizationPathsReturned;
     }
 
     // Getters and setters for path length distribution

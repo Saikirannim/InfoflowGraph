@@ -18,8 +18,6 @@ import java.util.Map;
 import java.util.ArrayList;
 import java.io.File;
 import java.net.URL;
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
 
 // NEO4J DRIVER IMPORT
 import org.neo4j.driver.Driver;
