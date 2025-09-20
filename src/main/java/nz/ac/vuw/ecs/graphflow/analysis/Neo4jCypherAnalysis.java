@@ -55,7 +55,7 @@ public class Neo4jCypherAnalysis {
             System.out.println("Total unsafe paths found: " + totalUnsafe.get());
             data.setUnsafePaths(totalUnsafe.get());
 
-            // Calculate accurate path length distribution for all unsafe paths (Phase 1)
+            // Calculate accurate path length distribution for all unsafe paths
             System.out.println("Calculating path length distribution for all unsafe paths...");
             Map<Integer, Integer> pathLengthDistribution = calculatePathLengthDistribution(session);
             System.out.println("Path length distribution complete");
