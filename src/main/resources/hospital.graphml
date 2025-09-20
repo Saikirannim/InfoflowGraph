@@ -43,9 +43,9 @@
     <node id="n30"><data key="d0">AuditLoggingService</data><data key="d1">Sink</data></node>
     <node id="n31"><data key="d0">VerboseErrorLogger</data><data key="d1">Sink</data></node>
 
-    <node id="n32"><data key="d0">InputValidationGateway</data><data key="d1">Sanitizer</data></node>
-    <node id="n33"><data key="d0">PII_Anonymizer</data><data key="d1">Sanitizer</data></node>
-    <node id="n34"><data key="d0">RoleBasedAccessControlFilter</data><data key="d1">Sanitizer</data></node>
+    <node id="n32"><data key="d0">InputValidationGateway</data><data key="d1">Sanitiser</data></node>
+    <node id="n33"><data key="d0">PII_Anonymizer</data><data key="d1">Sanitiser</data></node>
+    <node id="n34"><data key="d0">RoleBasedAccessControlFilter</data><data key="d1">Sanitiser</data></node>
     <node id="n35"><data key="d0">HIPAA_ComplianceMonitor</data><data key="d1">Internal</data></node>
 
     <node id="n36"><data key="d0">ClinicalTrialsRecruitmentModule</data><data key="d1">Internal</data></node>
