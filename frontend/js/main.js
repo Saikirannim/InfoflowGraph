@@ -48,7 +48,6 @@ let nodeInfoPopup, closeNodePopupBtn;
 
 // Initialize Application
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('🚀 InfoFlow Graph Application Starting...');
     // Initialize DOM references
     initializeDOMReferences();
 
@@ -60,7 +59,6 @@ document.addEventListener('DOMContentLoaded', () => {
     Pagination.init();
     SafePagination.init();
     API.init();
-    console.log('Application initialized successfully');
 });
 
 function initializeDOMReferences() {

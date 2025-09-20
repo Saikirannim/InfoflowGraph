@@ -4,8 +4,7 @@ const API = {
     baseURL: 'http://localhost:7070',
 
     init() {
-        console.log('Initializing API...');
-        console.log('API initialized');
+        // API initialization complete
     },
 
     /**

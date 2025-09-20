@@ -6,7 +6,6 @@ const Navigation = {
     currentGraphFile: null,
 
     init() {
-        console.log('Initializing Navigation...');
         // Set up tab arrays after DOM is ready
         this.allTabs = [DOM.tabDashboard, DOM.tabFullGraph, DOM.tabUnsafePath, DOM.tabSafePath];
         this.allViews = [DOM.viewDashboard, DOM.viewFullGraph, DOM.viewUnsafePath, DOM.viewSafePath];
@@ -14,7 +13,6 @@ const Navigation = {
         this.setupTabListeners();
         this.setupMenuListeners();
         this.setupFileListeners();
-        console.log('Navigation initialized');
     },
 
     setupTabListeners() {
@@ -121,7 +119,6 @@ const Navigation = {
 
             // Clear filters after successful graph load (when data is valid)
             if (typeof Pagination !== 'undefined') {
-                console.log('Clearing filters after graph load');
                 // Reset filter form only (don't reload paths since we have new graph)
                 if (DOM.pathLengthSelect) DOM.pathLengthSelect.value = '';
                 if (DOM.sourceNodeSelect) DOM.sourceNodeSelect.value = '';
@@ -214,11 +211,9 @@ const Navigation = {
                 if (this.currentGraphFile) {
                     if (FullGraphVisualization.currentGraphFile === this.currentGraphFile && FullGraphVisualization.nodes.length > 0) {
                         // Graph is already loaded, just redraw it
-                        console.log('Redrawing existing full graph');
                         FullGraphVisualization.redraw();
                     } else if (!FullGraphVisualization.currentGraphFile) {
                         // Load graph for the first time
-                        console.log('Loading full graph for first time');
                         FullGraphVisualization.loadGraphFromFile(this.currentGraphFile);
                     }
                 }
@@ -372,7 +367,6 @@ const Navigation = {
             placeholder.textContent = 'Loading unsafe paths visualization...';
         }
 
-        console.log('Path loading state shown');
     },
 
     /**
@@ -398,7 +392,6 @@ const Navigation = {
             }
         }
 
-        console.log('Path loading state hidden');
     },
 
     /**
@@ -421,7 +414,6 @@ const Navigation = {
             placeholder.textContent = 'Loading safe paths visualization...';
         }
 
-        console.log('Safe path loading state shown');
     },
 
     /**
@@ -450,7 +442,6 @@ const Navigation = {
             }
         }
 
-        console.log('Safe path loading state hidden');
     },
 
 
@@ -490,7 +481,6 @@ const Navigation = {
             }
         });
 
-        console.log('Specific popups closed');
     },
 
 };

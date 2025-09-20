@@ -5,8 +5,7 @@ const Dashboard = {
     lineChart: null,
 
     init() {
-        console.log('Initializing Dashboard...');
-        console.log('Dashboard initialized');
+        // Dashboard initialization complete
     },
 
     /**
@@ -14,7 +13,6 @@ const Dashboard = {
      * @param {Object} data - Analysis results from backend
      */
     updateDashboard(data) {
-        console.log('📈 Updating dashboard with data:', data);
 
         // Hide placeholder and show content
         DOM.dashboardPlaceholder.style.display = 'none';

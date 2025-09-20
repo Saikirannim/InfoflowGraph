@@ -4,10 +4,8 @@ const SafePagination = {
     unfilteredSafePaths: [], // Store original safe paths for filtering
 
     init() {
-        console.log('Initializing Safe Path Pagination...');
         this.setupNavigationListeners();
         this.setupFilterListeners();
-        console.log('Safe Path Pagination initialized');
     },
 
     setupNavigationListeners() {
@@ -68,11 +66,9 @@ const SafePagination = {
             // Check cache first
             const cacheKey = `safe-${page}-${JSON.stringify(filters)}`;
             if (AppState.safePathCache.has(cacheKey)) {
-                console.log(`Loading safe paths page ${page} from cache`);
                 return AppState.safePathCache.get(cacheKey);
             }
 
-            console.log(`Loading safe paths page ${page} from API...`);
             const pageData = await API.loadSafePathsPage(page, filters);
 
             // Cache the result
@@ -106,13 +102,6 @@ const SafePagination = {
         AppState.currentSafePathIndex = 0;
         AppState.totalSafePathsOnPage = AppState.allSafePaths.length;
 
-        console.log('SAFE PATH SETUP COMPLETED:', {
-            allSafePathsLength: AppState.allSafePaths.length,
-            currentSafePage: AppState.currentSafePage,
-            currentSafePathIndex: AppState.currentSafePathIndex,
-            totalSafePathsOnPage: AppState.totalSafePathsOnPage,
-            totalSafePaths: AppState.totalSafePaths
-        });
 
         // Initialize D3 safe path visualization
         SafeVisualization.initializeVisualization();
@@ -132,7 +121,6 @@ const SafePagination = {
      */
     async navigatePaths(direction) {
         if (!AppState.allSafePaths || AppState.allSafePaths.length === 0) {
-            console.log('No safe paths to navigate');
             return;
         }
 
@@ -179,7 +167,6 @@ const SafePagination = {
                 AppState.allSafePaths = pageData.paths;
                 AppState.currentSafePage = pageNumber;
                 AppState.totalSafePathsOnPage = AppState.allSafePaths.length;
-                console.log(`Loaded safe page ${pageNumber} with ${pageData.paths.length} paths`);
             }
         } catch (error) {
             console.error(`Failed to load safe page ${pageNumber}:`, error);
@@ -272,7 +259,6 @@ const SafePagination = {
     async applyFilters() {
         try {
             const filters = this.getCurrentFilters();
-            console.log('Applying safe path filters:', filters);
 
             // Clear cache when applying new filters
             AppState.safePathCache.clear();
@@ -467,7 +453,6 @@ const SafePagination = {
         this.updateSafePathCounter();
         this.updateSafeNavigationButtons();
 
-        console.log('No safe paths message displayed');
     },
 
     /**
@@ -490,7 +475,6 @@ const SafePagination = {
             pathInfo.style.display = 'block';
         }
 
-        console.log('No safe paths message hidden');
     },
 
     /**
@@ -558,7 +542,6 @@ const SafePagination = {
         this.updateSafePathCounter();
         this.updateSafeNavigationButtons();
 
-        console.log('📋 No safe path results message displayed');
     },
 
     /**
@@ -581,6 +564,5 @@ const SafePagination = {
             pathInfo.style.display = 'block';
         }
 
-        console.log('Safe path no results message hidden');
     }
 };

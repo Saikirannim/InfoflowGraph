@@ -2,9 +2,7 @@
 
 const Visualization = {
     init() {
-        console.log('Initializing Visualization...');
         this.setupCanvas();
-        console.log('Visualization initialized');
     },
 
     setupCanvas() {
@@ -69,7 +67,6 @@ const Visualization = {
 
         // Click will be handled in the drag system to avoid conflicts
 
-        console.log('Canvas click and hover events set up');
     },
 
     showNodeDetails(node, event) {
@@ -130,7 +127,6 @@ const Visualization = {
         }
 
         DOM.nodeInfoPopup.classList.remove('hidden');
-        console.log('Node info popup shown for node:', node.id);
     },
 
     /**
@@ -185,7 +181,6 @@ const Visualization = {
             return;
         }
 
-        console.log('STARTING VISUALIZATION INITIALIZATION...');
 
         AppState.canvas = document.getElementById('path-visualization-canvas');
         AppState.context = AppState.canvas.getContext('2d');
@@ -212,14 +207,10 @@ const Visualization = {
             Navigation.hidePathLoadingState();
 
             AppState.isVisualizationInitialized = true;
-            console.log('VISUALIZATION INITIALIZED SUCCESSFULLY');
 
             // Render first path if available
             if (AppState.allPaths.length > 0) {
-                console.log('RENDERING FIRST PATH (index 0)');
                 this.renderPath(0);
-            } else {
-                console.log('NO PATHS TO RENDER');
             }
 
         }, 200); // Wait for resize to complete
@@ -231,7 +222,6 @@ const Visualization = {
      */
     renderPath(pathIndex) {
         if (pathIndex < 0 || pathIndex >= AppState.allPaths.length) {
-            console.log('INVALID PATH INDEX:', { pathIndex, allPathsLength: AppState.allPaths.length });
             return;
         }
 
@@ -343,7 +333,6 @@ const Visualization = {
         const shouldLog = this.tickCount === 1 || this.tickCount % 30 === 0;
 
         if (!AppState.allPaths[AppState.currentPathIndex]) {
-            if (shouldLog) console.log('NO PATH DATA FOR CURRENT INDEX');
             return;
         }
 
@@ -351,7 +340,6 @@ const Visualization = {
         const ctx = AppState.context;
 
         if (!ctx) {
-            if (shouldLog) console.log('NO CANVAS CONTEXT');
             return;
         }
 
@@ -367,13 +355,6 @@ const Visualization = {
             }
         });
 
-        if (extremeNodes > 0 && shouldLog) {
-            console.log('EXTREME NODE POSITIONS DETECTED:', {
-                extremeNodes,
-                totalNodes: graph.nodes.length,
-                canvasSize: { width: AppState.width, height: AppState.height }
-            });
-        }
 
         // Draw links with arrows - enhanced styling
         ctx.strokeStyle = "#666";
@@ -388,13 +369,6 @@ const Visualization = {
             }
         });
 
-        if (shouldLog) {
-            console.log('LINKS DRAWN:', {
-                validLinks,
-                totalLinks: graph.links.length,
-                invalidLinks: graph.links.length - validLinks
-            });
-        }
 
         // Draw nodes with enhanced styling and hover effects
         let validNodes = 0;
@@ -436,13 +410,6 @@ const Visualization = {
             validNodes++;
         });
 
-        if (shouldLog) {
-            console.log('NODES DRAWN:', {
-                validNodes,
-                totalNodes: graph.nodes.length,
-                invalidNodes: graph.nodes.length - validNodes
-            });
-        }
 
         // Draw node labels with bold styling and better colors
         graph.nodes.forEach(d => {
@@ -597,20 +564,16 @@ const Visualization = {
 
         // Primary detection: Check node type or display name patterns
         if (node.nodeType === 'Source' || displayName.toLowerCase().includes('source')) {
-            console.log(`Node ${displayName}: detected as Source, using colorblind-friendly blue`);
             return '#3b82f6'; // Colorblind-friendly blue
         } else if (node.nodeType === 'Sink' || displayName.toLowerCase().includes('sink')) {
-            console.log(`Node ${displayName}: detected as Sink, using colorblind-friendly orange`);
             return '#f97316'; // Colorblind-friendly orange (changed from red)
         } else if (node.nodeType === 'Sanitiser' || displayName.toLowerCase().includes('sanitiser') || displayName.toLowerCase().includes('sanitizer')) {
-            console.log(`Node ${displayName}: detected as Sanitizer, using colorblind-friendly green`);
             return '#10b981'; // Colorblind-friendly green
         }
 
         // Secondary detection: Check if node has color property and map it
         if (node.color) {
             if (!node.color || typeof node.color !== 'string') {
-                console.log(`Node ${displayName} has no color and no type, using default gray`);
                 return '#6B7280'; // Default gray
             }
 
@@ -626,12 +589,10 @@ const Visualization = {
                 'pink': '#ec4899'      // Pink
             };
 
-            console.log(`Node ${displayName}: original color = ${node.color}, mapping to = ${colorMap[node.color] || '#6B7280'}`);
             return colorMap[node.color] || '#6B7280';
         }
 
         // Default fallback
-        console.log(`Node ${displayName}: no color or type detected, using default gray`);
         return '#6B7280'; // Default gray for unclassified nodes
     },
 

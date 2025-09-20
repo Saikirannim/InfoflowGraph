@@ -16,11 +16,9 @@ const FullGraphVisualization = {
     currentGraphFile: null,
 
     init() {
-        console.log('Initializing Full Graph Visualization...');
         this.setupCanvas();
         this.setupZoom();
         this.setupZoomControls();
-        console.log('Full Graph Visualization initialized');
     },
 
     setupCanvas() {
@@ -229,7 +227,6 @@ const FullGraphVisualization = {
     },
 
     parseGraphML(xmlString) {
-        console.log('Parsing GraphML content...');
 
         // Parse XML
         const parser = new DOMParser();
@@ -271,7 +268,6 @@ const FullGraphVisualization = {
             };
         });
 
-        console.log(`Parsed ${nodes.length} nodes and ${links.length} links`);
 
         return { nodes, links };
     },

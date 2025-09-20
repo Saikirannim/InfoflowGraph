@@ -2,9 +2,7 @@
 
 const SafeVisualization = {
     init() {
-        console.log('Initializing Safe Path Visualization...');
         this.setupCanvas();
-        console.log('Safe Path Visualization initialized');
     },
 
     setupCanvas() {
@@ -67,7 +65,6 @@ const SafeVisualization = {
             }
         });
 
-        console.log('Safe canvas click and hover events set up');
     },
 
     showNodeDetails(node, event) {
@@ -128,7 +125,6 @@ const SafeVisualization = {
         }
 
         DOM.safeNodeInfoPopup.classList.remove('hidden');
-        console.log('Safe node info popup shown for node:', node.id);
     },
 
     /**
@@ -183,7 +179,6 @@ const SafeVisualization = {
             return;
         }
 
-        console.log('STARTING SAFE VISUALIZATION INITIALIZATION...');
 
         AppState.safeCanvas = document.getElementById('safe-path-visualization-canvas');
         AppState.safeContext = AppState.safeCanvas.getContext('2d');
@@ -210,14 +205,11 @@ const SafeVisualization = {
             Navigation.hideSafePathLoadingState();
 
             AppState.isSafeVisualizationInitialized = true;
-            console.log('SAFE VISUALIZATION INITIALIZED SUCCESSFULLY');
 
             // Render first path if available
             if (AppState.allSafePaths.length > 0) {
-                console.log('RENDERING FIRST SAFE PATH (index 0)');
                 this.renderPath(0);
             } else {
-                console.log('NO SAFE PATHS TO RENDER');
             }
 
         }, 200); // Wait for resize to complete
@@ -229,7 +221,6 @@ const SafeVisualization = {
      */
     renderPath(pathIndex) {
         if (pathIndex < 0 || pathIndex >= AppState.allSafePaths.length) {
-            console.log('INVALID SAFE PATH INDEX:', { pathIndex, allSafePathsLength: AppState.allSafePaths.length });
             return;
         }
 
@@ -340,7 +331,6 @@ const SafeVisualization = {
         const shouldLog = this.tickCount === 1 || this.tickCount % 30 === 0;
 
         if (!AppState.allSafePaths[AppState.currentSafePathIndex]) {
-            if (shouldLog) console.log('NO SAFE PATH DATA FOR CURRENT INDEX');
             return;
         }
 
@@ -348,7 +338,6 @@ const SafeVisualization = {
         const ctx = AppState.safeContext;
 
         if (!ctx) {
-            if (shouldLog) console.log('NO SAFE CANVAS CONTEXT');
             return;
         }
 
@@ -363,13 +352,6 @@ const SafeVisualization = {
             }
         });
 
-        if (extremeNodes > 0 && shouldLog) {
-            console.log('EXTREME SAFE NODE POSITIONS DETECTED:', {
-                extremeNodes,
-                totalNodes: graph.nodes.length,
-                canvasSize: { width: AppState.safeWidth, height: AppState.safeHeight }
-            });
-        }
 
         // Draw links with arrows - enhanced styling for safe paths (green theme)
         ctx.strokeStyle = "#10b981"; // Green for safe paths
