@@ -313,56 +313,10 @@ public class WebServer {
     }
 
     private static String getGraphFileName(String graphType, String graphSize) {
-        // Handle custom file selection
-        if (graphType.equals("custom")) {
-            return validateAndReturnGraphMLFile(graphSize);
-        }
-
-        // Handle special graph types first
-        switch (graphType) {
-            case "flamingo":
-                return "flamingo.graphml";
-            case "colt":
-                return "colt.graphml";
-            case "allsafe":
-                return "g.10.5.graphml";
-            case "unsafe":
-                return "g.10.0.graphml";
-            case "gnp":
-                return getGnpGraphFileName(graphSize);
-            case "scale_free":
-                return getScaleFreeGraphFileName(graphSize);
-            default:
-                return "medium_gnp.graphml";
-        }
+        // All file selection is now dynamic - graphSize contains the actual filename
+        return validateAndReturnGraphMLFile(graphSize);
     }
 
-    private static String getGnpGraphFileName(String size) {
-        switch (size) {
-            case "small":
-                return "small_gnp.graphml";
-            case "medium":
-                return "medium_gnp.graphml";
-            case "large":
-                // Add large_gnp.graphml if it exists
-                return "medium_gnp.graphml"; // fallback for now
-            default:
-                return "medium_gnp.graphml";
-        }
-    }
-
-    private static String getScaleFreeGraphFileName(String size) {
-        switch (size) {
-            case "small":
-                return "small_scale_free.graphml"; // if it exists
-            case "medium":
-                return "medium_scale_free.graphml";
-            case "large":
-                return "medium_scale_free.graphml"; // fallback for now
-            default:
-                return "medium_scale_free.graphml";
-        }
-    }
 
     private static DashboardData performAnalysis(Driver driver, String graphFile, int maxPathLength) throws Exception {
         GraphManager graphManager = new GraphManager(driver);

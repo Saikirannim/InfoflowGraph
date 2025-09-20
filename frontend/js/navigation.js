@@ -99,7 +99,7 @@ const Navigation = {
         this.isLoadingGraph = true;
 
         try {
-            const result = await API.analyzeGraph('custom', filename);
+            const result = await API.analyzeGraph(filename);
 
             // Update dashboard
             Dashboard.updateDashboard(result);

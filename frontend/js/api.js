@@ -10,11 +10,10 @@ const API = {
 
     /**
      * Analyze a graph by calling the backend /analyze endpoint
-     * @param {string} graphType - Type of graph (gnp, scale_free, etc.)
-     * @param {string} graphSize - Size of graph (small, medium, large)
+     * @param {string} filename - GraphML filename to analyze
      * @returns {Promise<Object>} Analysis results
      */
-    async analyzeGraph(graphType, graphSize) {
+    async analyzeGraph(filename) {
         try {
             const response = await fetch(`/analyze`, {
                 method: 'POST',
@@ -22,8 +21,8 @@ const API = {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    graphType: graphType,
-                    graphSize: graphSize
+                    graphType: 'file',
+                    graphSize: filename
                 })
             });
 
@@ -35,7 +34,7 @@ const API = {
             return data;
 
         } catch (error) {
-            console.error(`Error analyzing graph ${graphType}:`, error);
+            console.error(`Error analyzing graph ${filename}:`, error);
             throw error;
         }
     },
