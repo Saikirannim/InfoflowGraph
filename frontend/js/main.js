@@ -11,15 +11,30 @@ let isLoadingPaths = false;
 let pathCache = new Map(); // Cache for loaded pages
 let allPaths = []; // Will store current page of visualization paths from API
 
+// Safe Path State
+let totalSafePaths = 0; // Total safe paths from backend analysis
+let currentSafePage = 0;
+let currentSafePathIndex = 0;
+let totalSafePathsOnPage = 0;
+let isLoadingSafePaths = false;
+let safePathCache = new Map(); // Cache for loaded safe path pages
+let allSafePaths = []; // Will store current page of safe path visualization paths from API
+
 // D3.js visualization variables
 let canvas, context, width, height;
 let simulation;
 let isVisualizationInitialized = false;
 let resizeTimeout;
 
+// Safe Path D3.js visualization variables
+let safeCanvas, safeContext, safeWidth, safeHeight;
+let safeSimulation;
+let isSafeVisualizationInitialized = false;
+let safeResizeTimeout;
+
 // DOM Elements
-let tabDashboard, tabFullGraph, tabUnsafePath;
-let viewDashboard, viewFullGraph, viewUnsafePath;
+let tabDashboard, tabFullGraph, tabUnsafePath, tabSafePath;
+let viewDashboard, viewFullGraph, viewUnsafePath, viewSafePath;
 let sideMenu;
 let loadFileBtn, fileSelector, fileDropdown, loadSelectedFileBtn, cancelFileSelectionBtn, loadingOverlay, pathLoadingOverlay;
 let dashboardPlaceholder, dashboardContent;
@@ -33,7 +48,6 @@ let nodeInfoPopup, closeNodePopupBtn;
 
 // Initialize Application
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('🚀 InfoFlow Graph Application Starting...');
     // Initialize DOM references
     initializeDOMReferences();
 
@@ -41,9 +55,10 @@ document.addEventListener('DOMContentLoaded', () => {
     Navigation.init();
     Dashboard.init();
     Visualization.init();
+    SafeVisualization.init();
     Pagination.init();
+    SafePagination.init();
     API.init();
-    console.log('Application initialized successfully');
 });
 
 function initializeDOMReferences() {
@@ -51,11 +66,13 @@ function initializeDOMReferences() {
     tabDashboard = document.getElementById('tab-dashboard');
     tabFullGraph = document.getElementById('tab-full-graph');
     tabUnsafePath = document.getElementById('tab-unsafe-path');
+    tabSafePath = document.getElementById('tab-safe-path');
 
     // View elements
     viewDashboard = document.getElementById('dashboard-view');
     viewFullGraph = document.getElementById('full-graph-view');
     viewUnsafePath = document.getElementById('unsafe-path-view');
+    viewSafePath = document.getElementById('safe-path-view');
 
     // Navigation elements
     sideMenu = document.getElementById('side-menu');
@@ -91,16 +108,21 @@ function initializeDOMReferences() {
     nodeInfoPopup = document.getElementById('node-info-popup');
     closeNodePopupBtn = document.getElementById('close-node-popup');
 
+    // Safe path node info popup elements
+    safeNodeInfoPopup = document.getElementById('safe-node-info-popup');
+    closeSafeNodePopupBtn = document.getElementById('safe-close-node-popup');
+
     // Export DOM elements for module access after they're initialized
     window.DOM = {
-        tabDashboard, tabFullGraph, tabUnsafePath,
-        viewDashboard, viewFullGraph, viewUnsafePath,
+        tabDashboard, tabFullGraph, tabUnsafePath, tabSafePath,
+        viewDashboard, viewFullGraph, viewUnsafePath, viewSafePath,
         sideMenu,
         loadFileBtn, fileSelector, fileDropdown, loadSelectedFileBtn, cancelFileSelectionBtn, loadingOverlay, pathLoadingOverlay,
         dashboardPlaceholder, dashboardContent,
         applyFiltersBtn, clearFiltersBtn, pathLengthSelect, sourceNodeSelect, sinkNodeSelect, containNodeInput,
         backPathBtn, nextPathBtn, pathCounterSpan, unsafePathCanvasWrapper,
-        nodeInfoPopup, closeNodePopupBtn
+        nodeInfoPopup, closeNodePopupBtn,
+        safeNodeInfoPopup, closeSafeNodePopupBtn
     };
 }
 
@@ -152,7 +174,50 @@ window.AppState = {
     set isVisualizationInitialized(value) { isVisualizationInitialized = value; },
 
     get resizeTimeout() { return resizeTimeout; },
-    set resizeTimeout(value) { resizeTimeout = value; }
+    set resizeTimeout(value) { resizeTimeout = value; },
+
+    // Safe Path State
+    get totalSafePaths() { return totalSafePaths; },
+    set totalSafePaths(value) { totalSafePaths = value; },
+
+    get currentSafePage() { return currentSafePage; },
+    set currentSafePage(value) { currentSafePage = value; },
+
+    get currentSafePathIndex() { return currentSafePathIndex; },
+    set currentSafePathIndex(value) { currentSafePathIndex = value; },
+
+    get totalSafePathsOnPage() { return totalSafePathsOnPage; },
+    set totalSafePathsOnPage(value) { totalSafePathsOnPage = value; },
+
+    get isLoadingSafePaths() { return isLoadingSafePaths; },
+    set isLoadingSafePaths(value) { isLoadingSafePaths = value; },
+
+    get safePathCache() { return safePathCache; },
+
+    get allSafePaths() { return allSafePaths; },
+    set allSafePaths(value) { allSafePaths = value; },
+
+    // Safe Path Visualization state
+    get safeCanvas() { return safeCanvas; },
+    set safeCanvas(value) { safeCanvas = value; },
+
+    get safeContext() { return safeContext; },
+    set safeContext(value) { safeContext = value; },
+
+    get safeWidth() { return safeWidth; },
+    set safeWidth(value) { safeWidth = value; },
+
+    get safeHeight() { return safeHeight; },
+    set safeHeight(value) { safeHeight = value; },
+
+    get safeSimulation() { return safeSimulation; },
+    set safeSimulation(value) { safeSimulation = value; },
+
+    get isSafeVisualizationInitialized() { return isSafeVisualizationInitialized; },
+    set isSafeVisualizationInitialized(value) { isSafeVisualizationInitialized = value; },
+
+    get safeResizeTimeout() { return safeResizeTimeout; },
+    set safeResizeTimeout(value) { safeResizeTimeout = value; }
 };
 
 // DOM export will be done after initialization

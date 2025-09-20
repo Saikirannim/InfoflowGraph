@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class Neo4jCypherAnalysis {
 
@@ -25,6 +26,8 @@ public class Neo4jCypherAnalysis {
         DashboardData data = new DashboardData();
 
         AtomicInteger totalUnsafe = new AtomicInteger(0); // thread-safe counter for parallel processing
+        AtomicInteger totalSafe = new AtomicInteger(0); // thread-safe counter for safe paths
+        ConcurrentHashMap<Integer, AtomicInteger> pathLengthDistribution = new ConcurrentHashMap<>(); // thread-safe map for path length distribution
 
         try (Session session = driver.session()) {
             System.out.println("Getting source nodes...");
@@ -32,34 +35,54 @@ public class Neo4jCypherAnalysis {
             System.out.println(" Found " + sourceIds.size() + " source nodes: " + sourceIds);
 
             // Process each source in parallel to avoid timeouts and memory errors
-            System.out.println(" Processing each source for unsafe paths...");
+            System.out.println(" Processing each source for unsafe and safe paths...");
             sourceIds.parallelStream().forEach(sourceId -> {
                 try (Session parallelSession = driver.session()) {
                     System.out.println("Processing source: " + sourceId);
                     String query = "MATCH (source) WHERE coalesce(source.id, toString(id(source))) = $sourceId " +
                             "MATCH (sink:Sink) " +
                             "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path " +
-                            "WHERE NONE(n IN nodes(path) WHERE n:Sanitiser) " +
-                            "RETURN count(path) AS unsafe";
+                            "WITH path, " +
+                            "CASE WHEN NONE(n IN nodes(path) WHERE n:Sanitiser) THEN 'unsafe' ELSE 'safe' END AS pathType, " +
+                            "length(path) AS pathLength " +
+                            "RETURN " +
+                            "count(CASE WHEN pathType = 'unsafe' THEN 1 END) AS unsafe, " +
+                            "count(CASE WHEN pathType = 'safe' THEN 1 END) AS safe, " +
+                            "collect(CASE WHEN pathType = 'unsafe' THEN pathLength END) AS unsafePathLengths";
 
                     System.out.println(" Running path query for source: " + sourceId);
                     Record result = parallelSession.run(query, Map.of("sourceId", sourceId, "maxPathLength", maxPathLength)).single();
                     int unsafeCount = result.get("unsafe").asInt();
+                    int safeCount = result.get("safe").asInt();
+                    List<Object> unsafePathLengths = result.get("unsafePathLengths").asList();
+
                     totalUnsafe.addAndGet(unsafeCount);
-                    System.out.println(" Source " + sourceId + " complete: " + unsafeCount + " unsafe paths");
+                    totalSafe.addAndGet(safeCount);
+
+                    // Update path length distribution
+                    for (Object lengthObj : unsafePathLengths) {
+                        if (lengthObj != null) {
+                            int length = ((Number) lengthObj).intValue();
+                            pathLengthDistribution.computeIfAbsent(length, k -> new AtomicInteger(0)).incrementAndGet();
+                        }
+                    }
+
+                    System.out.println(" Source " + sourceId + " complete: " + unsafeCount + " unsafe paths, " + safeCount + " safe paths");
                 } catch (Exception e) {
                     System.err.println("Error processing source " + sourceId + ": " + e.getMessage());
                 }
             });
 
             System.out.println("Total unsafe paths found: " + totalUnsafe.get());
+            System.out.println("Total safe paths found: " + totalSafe.get());
             data.setUnsafePaths(totalUnsafe.get());
+            data.setSafePaths(totalSafe.get());
 
-            // Calculate accurate path length distribution for all unsafe paths
-            System.out.println("Calculating path length distribution for all unsafe paths...");
-            Map<Integer, Integer> pathLengthDistribution = calculatePathLengthDistribution(session);
+            // Convert path length distribution to regular map
+            Map<Integer, Integer> finalPathLengthDistribution = new HashMap<>();
+            pathLengthDistribution.forEach((length, count) -> finalPathLengthDistribution.put(length, count.get()));
             System.out.println("Path length distribution complete");
-            data.setPathLengthDistribution(pathLengthDistribution);
+            data.setPathLengthDistribution(finalPathLengthDistribution);
 
             //fast queries to get data for dashboard
             System.out.println(" Getting basic graph metrics...");
@@ -88,40 +111,6 @@ public class Neo4jCypherAnalysis {
 
     }
 
-    /**
-     * Calculate path length distribution for ALL unsafe paths (not limited to sample).
-     * This provides accurate data for the path length distribution chart.
-     */
-    private Map<Integer, Integer> calculatePathLengthDistribution(Session session) {
-        System.out.println("Starting path length distribution calculation...");
-        String query = "MATCH (source:Source), (sink:Sink) " +
-                      "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path " +
-                      "WHERE NONE(n IN nodes(path) WHERE n:Sanitiser) " +
-                      "WITH length(path) AS pathLength " +
-                      "RETURN pathLength, count(*) AS count " +
-                      "ORDER BY pathLength";
-
-        Map<Integer, Integer> distribution = new HashMap<>();
-
-        try {
-            System.out.println("Executing path length distribution query...");
-            List<Record> results = session.run(query, Map.of("maxPathLength", maxPathLength)).list();
-            System.out.println("Query execution complete, processing " + results.size() + " result groups");
-
-            for (Record record : results) {
-                int pathLength = record.get("pathLength").asInt();
-                int count = record.get("count").asInt();
-                distribution.put(pathLength, count);
-                System.out.println("     Path length " + pathLength + ": " + count + " unsafe paths");
-            }
-
-        } catch (Exception e) {
-            System.err.println("   Warning: Could not calculate path length distribution: " + e.getMessage());
-            // Return empty map on error - frontend will handle gracefully
-        }
-
-        return distribution;
-    }
 }
 
 

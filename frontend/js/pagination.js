@@ -1,13 +1,10 @@
 /* Pagination Module - Path Loading & Navigation */
 
 const Pagination = {
-    unfilteredPaths: [], // Store original paths for filtering
 
     init() {
-        console.log('Initializing Pagination...');
         this.setupNavigationListeners();
         this.setupFilterListeners();
-        console.log('Pagination initialized');
     },
 
     setupNavigationListeners() {
@@ -53,11 +50,9 @@ const Pagination = {
             // Check cache first
             const cacheKey = `${page}-${JSON.stringify(filters)}`;
             if (AppState.pathCache.has(cacheKey)) {
-                console.log(`Loading page ${page} from cache`);
                 return AppState.pathCache.get(cacheKey);
             }
 
-            console.log(`Loading page ${page} from API...`);
             const pageData = await API.loadUnsafePathsPage(page, filters);
 
             // Cache the result
@@ -77,68 +72,34 @@ const Pagination = {
      */
     async initializeVisualizationWithLazyLoading() {
         if (AppState.totalUnsafePaths === 0) {
-            console.log('NO UNSAFE PATHS TO VISUALIZE');
             return;
         }
 
-        console.log('LOADING FIRST PAGE OF PATHS...');
 
         // Load first page of paths
         const firstPage = await this.loadPathsPage(0);
 
-        console.log('FIRST PAGE LOADED:', {
-            success: !!firstPage,
-            pathsCount: firstPage?.paths?.length || 0,
-            totalCount: firstPage?.totalCount || 0,
-            pageSize: firstPage?.pageSize || 0,
-            samplePath: firstPage?.paths?.[0] ? {
-                nodes: firstPage.paths[0].nodes?.length,
-                links: firstPage.paths[0].links?.length
-            } : null
-        });
 
         if (!firstPage || firstPage.paths.length === 0) {
-            console.error('FAILED TO LOAD FIRST PAGE OF PATHS');
             return;
         }
 
         // Set up paths for current page
-        console.log('SETTING UP PATHS FOR CURRENT PAGE');
         AppState.allPaths = firstPage.paths;
         AppState.currentPage = 0;
         AppState.currentPathIndex = 0;
         AppState.totalPaths = AppState.allPaths.length;
 
-        console.log('PATH SETUP COMPLETED:', {
-            allPathsLength: AppState.allPaths.length,
-            currentPage: AppState.currentPage,
-            currentPathIndex: AppState.currentPathIndex,
-            totalPaths: AppState.totalPaths,
-            totalUnsafePaths: AppState.totalUnsafePaths
-        });
-
         // Initialize D3 visualization
-        console.log('CALLING VISUALIZATION INITIALIZATION');
         Visualization.initializeVisualization();
-
-        console.log('UPDATING PATH COUNTER');
         this.updatePathCounter();
-
-        console.log('UPDATING NAVIGATION BUTTONS');
         this.updateNavigationButtons();
 
-        console.log('POPULATING FILTER DROPDOWNS');
         this.populateFilterDropdowns(firstPage);
 
-        console.log('CHECKING IF NEXT PAGE PRELOAD NEEDED');
         if (AppState.totalUnsafePaths > AppState.pageSize) {
-            console.log(' PRELOADING PAGE 1');
             this.loadPathsPage(1); // Preload next page
-        } else {
-            console.log(' NO ADDITIONAL PAGES TO PRELOAD');
         }
-
-        console.log(' LAZY LOADING INITIALIZATION COMPLETED');
     },
 
     /**
@@ -153,7 +114,6 @@ const Pagination = {
         if (newIndex < 0) {
             // Need previous page
             if (AppState.currentPage > 0) {
-                console.log(`Loading previous page: ${AppState.currentPage - 1}`);
                 await this.loadAndSetPage(AppState.currentPage - 1);
                 AppState.currentPathIndex = AppState.pageSize - 1; // Last item of previous page
                 Visualization.renderPath(AppState.currentPathIndex);
@@ -162,7 +122,6 @@ const Pagination = {
             // Need next page
             const maxPage = Math.ceil(AppState.totalUnsafePaths / AppState.pageSize) - 1;
             if (AppState.currentPage < maxPage) {
-                console.log(`Loading next page: ${AppState.currentPage + 1}`);
                 await this.loadAndSetPage(AppState.currentPage + 1);
                 AppState.currentPathIndex = 0; // First item of next page
                 Visualization.renderPath(AppState.currentPathIndex);
@@ -195,14 +154,12 @@ const Pagination = {
     async jumpToPath(pathNumber) {
         if (pathNumber < 1 || pathNumber > AppState.totalUnsafePaths) return;
 
-        console.log(`Jumping to path ${pathNumber}`);
 
         const targetPage = Math.floor((pathNumber - 1) / AppState.pageSize);
         const targetIndexInPage = (pathNumber - 1) % AppState.pageSize;
 
         // Load target page if different from current
         if (targetPage !== AppState.currentPage) {
-            console.log(`Loading page ${targetPage} for path ${pathNumber}`);
             await this.loadAndSetPage(targetPage);
         }
 
@@ -211,7 +168,6 @@ const Pagination = {
         this.updatePathCounter();
         this.updateNavigationButtons();
 
-        console.log(`Successfully jumped to path ${pathNumber}`);
     },
 
     /**
@@ -322,28 +278,19 @@ const Pagination = {
             DOM.nextPathBtn.title = 'Next path';
         }
 
-        console.log('Navigation buttons updated:', {
-            currentGlobalIndex,
-            totalPaths,
-            canGoBack,
-            canGoForward
-        });
     },
 
     /**
      * Apply path filters based on form inputs
      */
     async applyFilters() {
-        console.log('Applying path filters...');
 
         try {
             const filters = this.getFilterValues();
 
             // Validate filters
-            console.log('Filter values:', filters);
 
             if (filters.pathLength && (filters.pathLength < 2 || filters.pathLength > 10)) {
-                console.log('Invalid filter values');
                 this.showErrorMessage('Path length must be between 2 and 10');
                 return;
             }
@@ -368,9 +315,7 @@ const Pagination = {
                 this.updatePathCounter();
                 this.updateNavigationButtons();
 
-                console.log(`Filters applied: Found ${filteredData.totalCount || filteredData.paths.length} matching paths`);
             } else {
-                console.log('No paths found matching the applied filters');
                 this.showNoResultsMessage();
             }
 
@@ -445,7 +390,6 @@ const Pagination = {
         this.updatePathCounter();
         this.updateNavigationButtons();
 
-        console.log('📋 No results message displayed');
     },
 
     /**
@@ -468,7 +412,6 @@ const Pagination = {
             pathInfo.style.display = 'block';
         }
 
-        console.log('No results message hidden');
     },
 
     /**
@@ -531,7 +474,6 @@ const Pagination = {
         this.updatePathCounter();
         this.updateNavigationButtons();
 
-        console.log('No unsafe paths message displayed');
     },
 
     /**
@@ -603,13 +545,11 @@ const Pagination = {
      * @param {Object} graphData - Graph analysis data containing node information
      */
     populateFilterDropdowns(graphData) {
-        console.log('Populating filter dropdowns...', graphData);
 
         // Extract unique source and sink IDs from the loaded paths
         const sourceIds = new Set();
         const sinkIds = new Set();
 
-        console.log('Found nodes:', { sourceIds: sourceIds.length, sinkIds: sinkIds.length });
 
         // Populate from current paths if available
         if (AppState.allPaths && AppState.allPaths.length > 0) {
@@ -676,14 +616,12 @@ const Pagination = {
             selectElement.appendChild(optionElement);
         });
 
-        console.log(`Populated ${selectElement.id} with ${options.length} options`);
     },
 
     /**
      * Clear all filters and reload original data
      */
     async clearFilters() {
-        console.log('🧹 Clearing filters...');
 
         try {
             // Reset filter form
@@ -713,7 +651,6 @@ const Pagination = {
                 this.updatePathCounter();
                 this.updateNavigationButtons();
 
-                console.log('Filters cleared and data reloaded');
             }
 
         } catch (error) {

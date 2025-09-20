@@ -49,6 +49,7 @@
                 <button id="tab-dashboard" class="tab-button active">Dashboard</button>
                 <button id="tab-full-graph" class="tab-button">Full Graph Explorer</button>
                 <button id="tab-unsafe-path" class="tab-button">Unsafe Path Explorer</button>
+                <button id="tab-safe-path" class="tab-button">Safe Path Explorer</button>
             </nav>
             <div class="graph-loader">
                 <button id="load-file-btn" class="load-button">Load GraphML File</button>
@@ -108,11 +109,19 @@
                         <h4>Vulnerability Analysis</h4>
                         <ul class="metric-list">
                             <li class="metric-item">
-                                <svg class="icon" style="fill: var(--color-red);" viewBox="0 0 24 24"><path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z" /></svg>
+                                <i class="fa-solid fa-circle-xmark icon" style="color: #b80f0f;"></i>
                                 <div class="text">
                                     <div class="value" id="unsafe-paths-value">0</div>
                                     <div class="label">Total Unsafe Paths</div>
                                     <div class="description">(Analysis based on paths up to 7 hops)</div>
+                                </div>
+                            </li>
+                            <li class="metric-item">
+                                <i class="fa-solid fa-circle-check icon" style="color: #18bb0c;"></i>
+                                <div class="text">
+                                    <div class="value" id="safe-paths-value">0</div>
+                                    <div class="label">Total Safe Paths</div>
+                                    <div class="description">(Paths with sanitization)</div>
                                 </div>
                             </li>
                         </ul>
@@ -326,6 +335,100 @@
                     </div>
                 </div>
             </section>
+
+            <!-- Safe Path Explorer View -->
+            <section id="safe-path-view" class="view">
+                <!-- Loading overlay for path visualization -->
+                <div id="safe-path-loading-overlay" class="hidden">
+                    <div class="spinner"></div>
+                    <p>Loading safe paths visualization...</p>
+                </div>
+
+                <!-- Side Menu for Filters -->
+                <aside id="safe-side-menu">
+                    <h3>Filter Safe Paths</h3>
+                    <div class="filter-group">
+                        <label for="safe-path-length-select">Path Length</label>
+                        <select id="safe-path-length-select">
+                            <option value="">Any Length</option>
+                            <option value="2">2 hops</option>
+                            <option value="3">3 hops</option>
+                            <option value="4">4 hops</option>
+                            <option value="5">5 hops</option>
+                            <option value="6">6 hops</option>
+                            <option value="7">7 hops</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="safe-source-node">From Source:</label>
+                        <select id="safe-source-node">
+                            <option value="">Select source...</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="safe-sink-node">To Sink:</label>
+                        <select id="safe-sink-node">
+                            <option value="">Select sink...</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="safe-contain-node">Path must contain node:</label>
+                        <input type="text" id="safe-contain-node" placeholder="Enter Node ID (e.g., n189)">
+                    </div>
+                    <div class="action-buttons">
+                        <button id="safe-apply-filters-btn" class="primary">Apply Filters</button>
+                        <button id="safe-clear-filters-btn" class="secondary">Clear Filters</button>
+                    </div>
+                </aside>
+
+                <!-- Visualization Canvas -->
+                <div id="safe-canvas-container">
+                    <canvas id="safe-path-visualization-canvas"></canvas>
+                    <div id="safe-canvas-placeholder" class="placeholder-text">
+                        Load a graph and switch to this view to explore safe paths
+                    </div>
+                </div>
+
+                <!-- Path Information Panel -->
+                <div id="safe-path-info">
+                    <p><strong>Path Length:</strong> 0 hops</p>
+                    <p><strong>Nodes:</strong> 0</p>
+                </div>
+
+                <!-- Path Navigator -->
+                <div id="safe-path-navigator">
+                    <button id="safe-back-path-btn" class="nav-button">← Back</button>
+                    <span id="safe-path-counter-span" class="clickable-counter">No paths loaded</span>
+                    <button id="safe-next-path-btn" class="nav-button">Next →</button>
+                </div>
+
+                <!-- Node Information Popup -->
+                <div id="safe-node-info-popup" class="hidden">
+                    <div class="node-popup-content">
+                        <div class="popup-header">
+                            <h3 id="safe-node-popup-title">Node Information</h3>
+                            <button id="safe-close-node-popup" class="close-popup-btn">&times;</button>
+                        </div>
+                        <div class="popup-body">
+                            <div class="node-detail">
+                                <strong>Node ID:</strong> <span id="safe-node-id-value">-</span>
+                            </div>
+                            <div class="node-detail">
+                                <strong>Node Type:</strong> <span id="safe-node-type-value">-</span>
+                            </div>
+                            <div class="node-detail">
+                                <strong>Display Name:</strong> <span id="safe-node-display-value">-</span>
+                            </div>
+                            <div class="node-detail">
+                                <strong>Position in Path:</strong> <span id="safe-node-position-value">-</span>
+                            </div>
+                            <div class="node-detail">
+                                <strong>Connected Nodes:</strong> <span id="safe-node-connections-value">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -335,7 +438,9 @@
     <script src="js/navigation.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="js/visualization.js"></script>
+    <script src="js/safeVisualization.js"></script>
     <script src="js/fullGraphVisualization.js"></script>
     <script src="js/pagination.js"></script>
+    <script src="js/safePagination.js"></script>
 </body>
 </html>

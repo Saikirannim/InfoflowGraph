@@ -18,8 +18,6 @@ import java.util.Map;
 import java.util.ArrayList;
 import java.io.File;
 import java.net.URL;
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
 
 // NEO4J DRIVER IMPORT
 import org.neo4j.driver.Driver;
@@ -74,7 +72,7 @@ public class WebServer {
             });
         });
 
-        // Phase 2: Pagination endpoint for unsafe paths visualization
+        // Pagination endpoint for unsafe paths visualization
         app.get("/unsafe-paths", ctx -> {
             try {
                 // Get pagination parameters
@@ -135,6 +133,70 @@ public class WebServer {
                 System.err.println("Error getting paginated unsafe paths:");
                 e.printStackTrace();
                 ctx.status(500).result("Error retrieving unsafe paths: " + e.getMessage());
+            }
+        });
+
+        //Pagination endpoint for safe paths visualization
+        app.get("/safe-paths", ctx -> {
+            try {
+                // Get pagination parameters
+                String pageStr = ctx.queryParam("page");
+                String sizeStr = ctx.queryParam("size");
+                int page = Integer.parseInt(pageStr != null ? pageStr : "0");
+                int size = Integer.parseInt(sizeStr != null ? sizeStr : "50");
+                String pathLengthStr = ctx.queryParam("pathLength");
+                String sourceId = ctx.queryParam("sourceId");
+                String sinkId = ctx.queryParam("sinkId");
+                String containsNodeId = ctx.queryParam("containsNodeId");
+
+                // Parse optional path length filter
+                Integer pathLength = null;
+                if (pathLengthStr != null && !pathLengthStr.trim().isEmpty()) {
+                    pathLength = Integer.parseInt(pathLengthStr);
+                }
+
+                System.out.println("Paginated safe paths request: page=" + page + ", size=" + size +
+                                 ", pathLength=" + pathLength + ", sourceId=" + sourceId + ", sinkId=" + sinkId +
+                                 ", containsNodeId=" + containsNodeId);
+
+                GraphManager graphManager = new GraphManager(driver);
+                List<PathVisualization> paths = graphManager.getSafePathsPaginated(
+                    page * size, // offset
+                    size,        // limit
+                    7,           // maxPathLength
+                    pathLength,  // pathLength filter
+                    sourceId,    // sourceId filter
+                    sinkId,      // sinkId filter
+                    containsNodeId // containsNodeId filter
+                );
+
+                // Get total count for pagination
+                long totalCount = graphManager.getSafePathsTotalCount(7, pathLength, sourceId, sinkId, containsNodeId);
+
+                // Get source and sink IDs for dropdown population (only on first page)
+                Map<String, Object> response = new HashMap<>();
+                response.put("paths", paths);
+                response.put("page", page);
+                response.put("size", size);
+                response.put("returned", paths.size());
+                response.put("totalCount", totalCount);
+
+                if (page == 0) {
+                    // Include metadata for filter dropdowns on first page
+                    List<String> sourceIds = graphManager.getAllSourceIds();
+                    List<String> sinkIds = graphManager.getAllSinkIds();
+                    response.put("sourceIds", sourceIds);
+                    response.put("sinkIds", sinkIds);
+                }
+
+                ctx.json(response);
+
+                System.out.println("Returned " + paths.size() + " safe paths for page " + page);
+
+            } catch (Exception e) {
+                System.err.println("Error getting paginated safe paths:");
+                e.printStackTrace();
+                ctx.status(500).result("Error retrieving safe paths: " + e.getMessage());
             }
         });
 
@@ -249,56 +311,10 @@ public class WebServer {
     }
 
     private static String getGraphFileName(String graphType, String graphSize) {
-        // Handle custom file selection
-        if (graphType.equals("custom")) {
-            return validateAndReturnGraphMLFile(graphSize);
-        }
-
-        // Handle special graph types first
-        switch (graphType) {
-            case "flamingo":
-                return "flamingo.graphml";
-            case "colt":
-                return "colt.graphml";
-            case "allsafe":
-                return "g.10.5.graphml";
-            case "unsafe":
-                return "g.10.0.graphml";
-            case "gnp":
-                return getGnpGraphFileName(graphSize);
-            case "scale_free":
-                return getScaleFreeGraphFileName(graphSize);
-            default:
-                return "medium_gnp.graphml";
-        }
+        // All file selection is now dynamic - graphSize contains the actual filename
+        return validateAndReturnGraphMLFile(graphSize);
     }
 
-    private static String getGnpGraphFileName(String size) {
-        switch (size) {
-            case "small":
-                return "small_gnp.graphml";
-            case "medium":
-                return "medium_gnp.graphml";
-            case "large":
-                // Add large_gnp.graphml if it exists
-                return "medium_gnp.graphml"; // fallback for now
-            default:
-                return "medium_gnp.graphml";
-        }
-    }
-
-    private static String getScaleFreeGraphFileName(String size) {
-        switch (size) {
-            case "small":
-                return "small_scale_free.graphml"; // if it exists
-            case "medium":
-                return "medium_scale_free.graphml";
-            case "large":
-                return "medium_scale_free.graphml"; // fallback for now
-            default:
-                return "medium_scale_free.graphml";
-        }
-    }
 
     private static DashboardData performAnalysis(Driver driver, String graphFile, int maxPathLength) throws Exception {
         GraphManager graphManager = new GraphManager(driver);
@@ -309,8 +325,8 @@ public class WebServer {
         Neo4jCypherAnalysis analysis = new Neo4jCypherAnalysis(driver, maxPathLength);
         DashboardData analysisData = analysis.runFullAnalysis();
 
-        // Phase 1 complete: Dashboard analysis with accurate path length distribution
-        // Phase 2: Visualization paths will be loaded on-demand via /unsafe-paths endpoint
+        //Dashboard analysis with accurate path length distribution
+        //Visualization paths will be loaded on-demand via /unsafe-paths endpoint
         System.out.println("   Analysis complete. Dashboard metrics + accurate path length distribution prepared.");
         System.out.println("   Visualization paths will be loaded on-demand for scalability.");
 

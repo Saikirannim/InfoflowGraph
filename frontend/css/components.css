@@ -93,7 +93,7 @@
 }
 
 /* Canvas Container & Wrappers */
-#canvas-container {
+#canvas-container, #safe-canvas-container {
     position: relative;
     overflow: hidden;
     height: 100%;
@@ -132,7 +132,7 @@
 }
 
 /* Path Info Panel */
-#path-info {
+#path-info, #safe-path-info {
     position: absolute;
     bottom: 20px;
     left: calc(var(--sidebar-width) + 20px); /* Position after sidebar + margin */
@@ -146,14 +146,14 @@
     transition: all 0.3s ease;
 }
 
-#path-info p {
+#path-info p, #safe-path-info p {
     margin: 5px 0;
     font-size: 0.9em;
     word-wrap: break-word;
 }
 
 /* Path Navigator */
-#path-navigator {
+#path-navigator, #safe-path-navigator {
     position: absolute;
     bottom: 20px;
     right: 20px;
@@ -181,7 +181,7 @@
 }
 
 .editable-path-number:hover {
-    background-color: rgba(var(--accent-color-rgb, 0, 123, 255), 0.1);
+    background-color: rgba(0, 123, 255, 0.1);
 }
 
 .clickable-counter {
@@ -199,12 +199,12 @@
 
 /* Enhanced responsive adjustments for smaller screens */
 @media (max-width: 1400px) {
-    #path-info {
+    #path-info, #safe-path-info {
         max-width: calc(40vw - var(--sidebar-width) - 50px);
         padding: 9px 13px;
     }
 
-    #path-navigator {
+    #path-navigator, #safe-path-navigator {
         max-width: calc(40vw - 50px);
         padding: 9px 13px;
         gap: 12px;
@@ -212,29 +212,29 @@
 }
 
 @media (max-width: 1200px) {
-    #path-info {
+    #path-info, #safe-path-info {
         max-width: calc(45vw - 260px - 40px);
         padding: 8px 12px;
     }
 
-    #path-navigator {
+    #path-navigator, #safe-path-navigator {
         max-width: calc(45vw - 40px);
         padding: 8px 12px;
         gap: 10px;
     }
 
-    #path-navigator .nav-button {
+    #path-navigator .nav-button, #safe-path-navigator .nav-button {
         padding: 6px 10px;
         font-size: 0.9em;
     }
 
-    #path-counter-span {
+    #path-counter-span, #safe-path-counter-span {
         font-size: 0.85em;
     }
 }
 
 /* Node Information Popup */
-#node-info-popup {
+#node-info-popup, #safe-node-info-popup {
     position: fixed;
     background-color: white;
     border-radius: 12px;
@@ -245,7 +245,7 @@
     border: 1px solid #e5e7eb;
 }
 
-#node-info-popup.hidden {
+#node-info-popup.hidden, #safe-node-info-popup.hidden {
     display: none;
 }
 
@@ -316,12 +316,12 @@
 }
 
 @media (max-width: 1000px) {
-    #path-info {
+    #path-info, #safe-path-info {
         max-width: calc(50vw - 240px - 35px);
         padding: 8px 11px;
     }
 
-    #path-navigator {
+    #path-navigator, #safe-path-navigator {
         max-width: calc(50vw - 35px);
         padding: 8px 11px;
         gap: 9px;
@@ -329,7 +329,7 @@
 }
 
 @media (max-width: 900px) {
-    #path-info {
+    #path-info, #safe-path-info {
         left: 20px;
         right: auto;
         bottom: 80px;
@@ -337,7 +337,7 @@
         padding: 8px 12px;
     }
 
-    #path-navigator {
+    #path-navigator, #safe-path-navigator {
         right: 20px;
         left: auto;
         bottom: 20px;
@@ -347,14 +347,14 @@
 }
 
 @media (max-width: 768px) {
-    #path-info {
+    #path-info, #safe-path-info {
         left: 15px;
         bottom: 75px;
         max-width: calc(100vw - 30px);
         padding: 7px 11px;
     }
 
-    #path-navigator {
+    #path-navigator, #safe-path-navigator {
         right: 15px;
         bottom: 15px;
         max-width: calc(100vw - 30px);
@@ -362,30 +362,30 @@
         gap: 8px;
     }
 
-    #path-navigator .nav-button {
+    #path-navigator .nav-button, #safe-path-navigator .nav-button {
         padding: 6px 9px;
         font-size: 0.85em;
     }
 
-    #path-counter-span {
+    #path-counter-span, #safe-path-counter-span {
         font-size: 0.8em;
     }
 }
 
 @media (max-width: 600px) {
-    #path-info {
+    #path-info, #safe-path-info {
         left: 12px;
         bottom: 70px;
         max-width: calc(100vw - 24px);
         padding: 6px 10px;
     }
 
-    #path-info p {
+    #path-info p, #safe-path-info p {
         font-size: 0.8em;
         margin: 3px 0;
     }
 
-    #path-navigator {
+    #path-navigator, #safe-path-navigator {
         right: 12px;
         bottom: 12px;
         max-width: calc(100vw - 24px);
@@ -394,12 +394,12 @@
         gap: 8px;
     }
 
-    #path-navigator .nav-button {
+    #path-navigator .nav-button, #safe-path-navigator .nav-button {
         padding: 5px 8px;
         font-size: 0.8em;
     }
 
-    #path-counter-span {
+    #path-counter-span, #safe-path-counter-span {
         font-size: 0.75em;
         flex: 1 1 100%;
         text-align: center;
@@ -407,19 +407,19 @@
 }
 
 @media (max-width: 480px) {
-    #path-info {
+    #path-info, #safe-path-info {
         left: 10px;
         bottom: 65px;
         max-width: calc(100vw - 20px);
         padding: 5px 8px;
     }
 
-    #path-info p {
+    #path-info p, #safe-path-info p {
         font-size: 0.75em;
         margin: 2px 0;
     }
 
-    #path-navigator {
+    #path-navigator, #safe-path-navigator {
         right: 10px;
         bottom: 10px;
         max-width: calc(100vw - 20px);
@@ -427,12 +427,12 @@
         gap: 6px;
     }
 
-    #path-navigator .nav-button {
+    #path-navigator .nav-button, #safe-path-navigator .nav-button {
         padding: 4px 6px;
         font-size: 0.75em;
     }
 
-    #path-counter-span {
+    #path-counter-span, #safe-path-counter-span {
         font-size: 0.7em;
     }
 }
@@ -609,7 +609,7 @@
 }
 
 /* Path Loading Overlay */
-#path-loading-overlay {
+#path-loading-overlay, #safe-path-loading-overlay {
     position: absolute;
     top: 0;
     left: 0;
@@ -623,11 +623,11 @@
     z-index: 1002;
 }
 
-#path-loading-overlay.hidden {
+#path-loading-overlay.hidden, #safe-path-loading-overlay.hidden {
     display: none;
 }
 
-#path-loading-overlay p {
+#path-loading-overlay p, #safe-path-loading-overlay p {
     margin-top: 20px;
     color: var(--primary-text);
     font-size: 1.1em;

@@ -5,8 +5,7 @@ const Dashboard = {
     lineChart: null,
 
     init() {
-        console.log('Initializing Dashboard...');
-        console.log('Dashboard initialized');
+        // Dashboard initialization complete
     },
 
     /**
@@ -14,7 +13,6 @@ const Dashboard = {
      * @param {Object} data - Analysis results from backend
      */
     updateDashboard(data) {
-        console.log('📈 Updating dashboard with data:', data);
 
         // Hide placeholder and show content
         DOM.dashboardPlaceholder.style.display = 'none';
@@ -53,6 +51,7 @@ const Dashboard = {
 
         // Update path metrics
         document.getElementById('unsafe-paths-value').textContent = (data.unsafePaths || 0).toLocaleString();
+        document.getElementById('safe-paths-value').textContent = (data.safePaths || 0).toLocaleString();
     },
 
     /**

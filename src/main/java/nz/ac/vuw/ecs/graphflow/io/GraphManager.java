@@ -9,10 +9,7 @@ import org.neo4j.driver.Result;
 import org.neo4j.driver.Session;
 import java.io.File;
 import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import org.neo4j.driver.*;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -396,6 +393,177 @@ public class GraphManager {
             System.err.println("Error getting top vulnerabilities: " + e.getMessage());
             e.printStackTrace();
             return new HashMap<>();
+        }
+    }
+
+    /**
+     * Get paginated safe paths for visualization
+     * This method efficiently retrieves specific pages of safe paths on-demand.
+     */
+    public List<PathVisualization> getSafePathsPaginated(
+            int offset, int limit, int maxPathLength, Integer pathLength, String sourceId, String sinkId, String containsNodeId) {
+
+        System.out.println("--- Retrieving paginated safe paths ---");
+        System.out.println("Pagination: offset=" + offset + ", limit=" + limit);
+        System.out.println("Filters: maxPathLength=" + maxPathLength +
+                          ", pathLength=" + pathLength +
+                          ", sourceId=" + sourceId +
+                          ", sinkId=" + sinkId +
+                          ", containsNodeId=" + containsNodeId);
+
+        // Build efficient paginated query
+        StringBuilder queryBuilder = new StringBuilder();
+        queryBuilder.append("MATCH (source:Source), (sink:Sink) ");
+
+        // Add optional filters for source and sink
+        if (sourceId != null && !sourceId.trim().isEmpty()) {
+            queryBuilder.append("WHERE coalesce(source.id, toString(id(source))) = $sourceId ");
+            if (sinkId != null && !sinkId.trim().isEmpty()) {
+                queryBuilder.append("AND coalesce(sink.id, toString(id(sink))) = $sinkId ");
+            }
+        } else if (sinkId != null && !sinkId.trim().isEmpty()) {
+            queryBuilder.append("WHERE coalesce(sink.id, toString(id(sink))) = $sinkId ");
+        }
+
+        queryBuilder.append("CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path ");
+        queryBuilder.append("WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) ");
+
+        // Add path length filter if specified
+        if (pathLength != null && pathLength > 0) {
+            queryBuilder.append("AND length(path) = $pathLength ");
+        }
+
+        // Add containsNodeId filter if specified
+        if (containsNodeId != null && !containsNodeId.trim().isEmpty()) {
+            queryBuilder.append("AND ANY(node IN nodes(path) WHERE coalesce(node.id, toString(id(node))) = $containsNodeId) ");
+        }
+
+        // Use same structured data approach as existing method
+        queryBuilder.append("WITH { ");
+        queryBuilder.append("    nodes: [n IN nodes(path) | {");
+        queryBuilder.append("        id: coalesce(n.id, toString(coalesce(n.id, toString(id(n))))), ");
+        queryBuilder.append("        color: coalesce(n.color, '#cccccc'), ");
+        queryBuilder.append("        displayName: CASE ");
+        queryBuilder.append("                       WHEN n.type IN ['Source', 'Sink', 'Sanitiser'] ");
+        queryBuilder.append("                       THEN n.label + ' (' + n.type + ')' ");
+        queryBuilder.append("                       ELSE coalesce(n.label, 'Node') ");
+        queryBuilder.append("                     END, ");
+        queryBuilder.append("        nodeType: coalesce(n.type, '') ");
+        queryBuilder.append("    }], ");
+        queryBuilder.append("    links: [r IN relationships(path) | {");
+        queryBuilder.append("        source: coalesce(startNode(r).id, toString(id(startNode(r)))), ");
+        queryBuilder.append("        target: coalesce(endNode(r).id, toString(id(endNode(r))))");
+        queryBuilder.append("    }] ");
+        queryBuilder.append("} AS pathGraph ");
+        queryBuilder.append("RETURN pathGraph ");
+        queryBuilder.append("SKIP $offset LIMIT $limit");
+
+        String query = queryBuilder.toString();
+
+        // Prepare parameters
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("maxPathLength", maxPathLength);
+        parameters.put("offset", offset);
+        parameters.put("limit", limit);
+        if (sourceId != null && !sourceId.trim().isEmpty()) {
+            parameters.put("sourceId", sourceId);
+        }
+        if (sinkId != null && !sinkId.trim().isEmpty()) {
+            parameters.put("sinkId", sinkId);
+        }
+        if (pathLength != null && pathLength > 0) {
+            parameters.put("pathLength", pathLength);
+        }
+        if (containsNodeId != null && !containsNodeId.trim().isEmpty()) {
+            parameters.put("containsNodeId", containsNodeId);
+        }
+
+        List<PathVisualization> pathVisualizations = new ArrayList<>();
+
+        try (Session session = driver.session()) {
+            Result result = session.run(query, parameters);
+
+            while (result.hasNext()) {
+                Record record = result.next();
+                Value pathGraphValue = record.get("pathGraph");
+
+                // Reuse existing conversion method
+                PathVisualization pathViz = convertStructuredDataToVisualization(pathGraphValue);
+                pathVisualizations.add(pathViz);
+            }
+
+            System.out.println("Retrieved " + pathVisualizations.size() + " safe paths (page " + (offset/limit) + ")");
+            return pathVisualizations;
+
+        } catch (Exception e) {
+            System.err.println("Error retrieving paginated safe paths: " + e.getMessage());
+            e.printStackTrace();
+            return new ArrayList<>(); // Return empty list on error
+        }
+    }
+
+    /**
+     * Get total count of safe paths matching the given filters
+     */
+    public long getSafePathsTotalCount(int maxPathLength, Integer pathLength, String sourceId, String sinkId, String containsNodeId) {
+        System.out.println("--- Getting total count of safe paths ---");
+
+        // Build the same query as pagination but just count results
+        StringBuilder queryBuilder = new StringBuilder();
+        queryBuilder.append("MATCH (source:Source), (sink:Sink) ");
+
+        // Add optional filters for source and sink
+        if (sourceId != null && !sourceId.trim().isEmpty()) {
+            queryBuilder.append("WHERE coalesce(source.id, toString(id(source))) = $sourceId ");
+            if (sinkId != null && !sinkId.trim().isEmpty()) {
+                queryBuilder.append("AND coalesce(sink.id, toString(id(sink))) = $sinkId ");
+            }
+        } else if (sinkId != null && !sinkId.trim().isEmpty()) {
+            queryBuilder.append("WHERE coalesce(sink.id, toString(id(sink))) = $sinkId ");
+        }
+
+        queryBuilder.append("CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path ");
+        queryBuilder.append("WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) ");
+
+        // Add path length filter if specified
+        if (pathLength != null && pathLength > 0) {
+            queryBuilder.append("AND length(path) = $pathLength ");
+        }
+
+        // Add containsNodeId filter if specified
+        if (containsNodeId != null && !containsNodeId.trim().isEmpty()) {
+            queryBuilder.append("AND ANY(node IN nodes(path) WHERE coalesce(node.id, toString(id(node))) = $containsNodeId) ");
+        }
+
+        queryBuilder.append("RETURN count(path) AS totalCount");
+
+        String query = queryBuilder.toString();
+
+        // Prepare parameters
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("maxPathLength", maxPathLength);
+        if (sourceId != null && !sourceId.trim().isEmpty()) {
+            parameters.put("sourceId", sourceId);
+        }
+        if (sinkId != null && !sinkId.trim().isEmpty()) {
+            parameters.put("sinkId", sinkId);
+        }
+        if (pathLength != null && pathLength > 0) {
+            parameters.put("pathLength", pathLength);
+        }
+        if (containsNodeId != null && !containsNodeId.trim().isEmpty()) {
+            parameters.put("containsNodeId", containsNodeId);
+        }
+
+        try (Session session = driver.session()) {
+            Result result = session.run(query, parameters);
+            long totalCount = result.single().get("totalCount").asLong();
+            System.out.println("Total safe paths count: " + totalCount);
+            return totalCount;
+        } catch (Exception e) {
+            System.err.println("Error getting safe paths total count: " + e.getMessage());
+            e.printStackTrace();
+            return 0;
         }
     }
 
