@@ -216,12 +216,12 @@ public class CypherQueryTest {
         assertNotNull(result, "Analysis result should not be null");
 
         // Verify basic metrics are set and reasonable
-        assertTrue(result.getTotalNodes() > 0, "Total nodes should be positive");
-        assertTrue(result.getTotalRelationships() >= 0, "Total relationships should be non-negative");
-        assertTrue(result.getSourceCount() > 0, "Source count should be positive");
-        assertTrue(result.getSinkCount() > 0, "Sink count should be positive");
-        assertTrue(result.getSanitiserCount() >= 0, "Sanitiser count should be non-negative");
-        assertTrue(result.getUnsafePaths() >= 0, "Unsafe paths should be non-negative");
+        assertEquals(8,result.getTotalNodes(), "Total nodes - 8");
+        assertEquals(9,result.getTotalRelationships(), "Total relationships - 9");
+        assertEquals(1,result.getSourceCount(), "Source count - 1");
+        assertEquals(1,result.getSinkCount(), "Sink count - 1");
+        assertEquals(1,result.getSanitiserCount(), "Sanitiser count - 1");
+        assertEquals(2,result.getUnsafePaths(), "Unsafe paths - 2");
 
         // Verify average degree is calculated correctly
         if (result.getTotalNodes() > 0) {
