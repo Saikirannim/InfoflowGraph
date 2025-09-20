@@ -330,7 +330,6 @@ const Visualization = {
     ticked() {
         // Throttle tick logging to avoid spam (only log every 30 ticks)
         this.tickCount = (this.tickCount || 0) + 1;
-        const shouldLog = this.tickCount === 1 || this.tickCount % 30 === 0;
 
         if (!AppState.allPaths[AppState.currentPathIndex]) {
             return;
@@ -346,32 +345,19 @@ const Visualization = {
         ctx.save();
         ctx.clearRect(0, 0, AppState.width, AppState.height);
 
-
-        // Check for extreme positions (potential bug indicator)
-        let extremeNodes = 0;
-        graph.nodes.forEach(node => {
-            if (Math.abs(node.x) > 10000 || Math.abs(node.y) > 10000) {
-                extremeNodes++;
-            }
-        });
-
-
         // Draw links with arrows - enhanced styling
         ctx.strokeStyle = "#666";
         ctx.lineWidth = 2.5;
         ctx.lineCap = "round";
-        let validLinks = 0;
 
         graph.links.forEach(d => {
             if (d.source && d.target && d.source.x !== undefined && d.target.x !== undefined) {
                 this.drawLinkWithArrow(ctx, d.source, d.target);
-                validLinks++;
             }
         });
 
 
         // Draw nodes with enhanced styling and hover effects
-        let validNodes = 0;
         graph.nodes.forEach(d => {
             if (d.x === undefined || d.y === undefined) return;
 
@@ -407,7 +393,6 @@ const Visualization = {
             ctx.shadowBlur = 0;
             ctx.shadowOffsetX = 0;
             ctx.shadowOffsetY = 0;
-            validNodes++;
         });
 
 

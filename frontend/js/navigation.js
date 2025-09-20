@@ -233,9 +233,9 @@ const Navigation = {
 
                 if (container) {
                     container.style.display = 'none';
-                    const beforeReflow = container.offsetHeight;
+                    container.offsetHeight; // Force reflow
                     container.style.display = '';
-                    const afterReflow = container.offsetHeight;
+                    container.offsetHeight; // Force reflow
                 }
 
                 Visualization.resizeCanvas();
@@ -277,9 +277,9 @@ const Navigation = {
 
                 if (container) {
                     container.style.display = 'none';
-                    const beforeReflow = container.offsetHeight;
+                    container.offsetHeight; // Force reflow
                     container.style.display = '';
-                    const afterReflow = container.offsetHeight;
+                    container.offsetHeight; // Force reflow
                 }
 
                 SafeVisualization.resizeCanvas();
@@ -311,7 +311,7 @@ const Navigation = {
 
 
     resetVisualizationState() {
-        // Reset all path-related state
+        // Reset all unsafe path-related state
         AppState.allPaths = [];
         AppState.currentPathIndex = 0;
         AppState.totalPaths = 0;
@@ -319,18 +319,42 @@ const Navigation = {
         AppState.isLoadingPaths = false;
         AppState.pathCache.clear();
 
+        // Reset all safe path-related state
+        AppState.allSafePaths = [];
+        AppState.currentSafePathIndex = 0;
+        AppState.currentSafePage = 0;
+        AppState.totalSafePathsOnPage = 0;
+        AppState.safePathCache.clear();
+
         // Reset visualization flags
         AppState.isVisualizationInitialized = false;
+        AppState.isSafeVisualizationInitialized = false;
 
-        // Stop any running simulation
+        // Stop any running simulations
         if (AppState.simulation) {
             AppState.simulation.stop();
             AppState.simulation = null;
         }
+        if (AppState.safeSimulation) {
+            AppState.safeSimulation.stop();
+            AppState.safeSimulation = null;
+        }
 
-        // Clear canvas if it exists
+        // Clear canvases if they exist
         if (AppState.context) {
             AppState.context.clearRect(0, 0, AppState.width, AppState.height);
+        }
+        if (AppState.safeContext) {
+            AppState.safeContext.clearRect(0, 0, AppState.safeWidth, AppState.safeHeight);
+        }
+
+        // Clear path counter displays
+        if (DOM.pathCounterSpan) {
+            DOM.pathCounterSpan.textContent = '';
+        }
+        const safePathCounterSpan = document.getElementById('safe-path-counter-span');
+        if (safePathCounterSpan) {
+            safePathCounterSpan.textContent = '';
         }
 
         // Navigation buttons will be updated when paths are loaded

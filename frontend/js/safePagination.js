@@ -1,7 +1,6 @@
 /* Safe Path Pagination Module - Path Loading & Navigation for Safe Paths */
 
 const SafePagination = {
-    unfilteredSafePaths: [], // Store original safe paths for filtering
 
     init() {
         this.setupNavigationListeners();

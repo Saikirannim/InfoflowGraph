@@ -650,25 +650,6 @@ const FullGraphVisualization = {
 
     },
 
-    getNodeTypeFromNode(node) {
-        if (!node) return 'Unknown';
-
-        // Try to determine type from display name or ID
-        const name = (node.displayName || node.id || '').toLowerCase();
-        if (name.includes('source') || node.nodeType === 'Source') return 'Source';
-        if (name.includes('sink') || node.nodeType === 'Sink') return 'Sink';
-        if (name.includes('sanitiser') || name.includes('sanitizer') || node.nodeType === 'Sanitiser') return 'Sanitiser';
-
-        // Try to determine from color
-        if (node.color) {
-            const color = node.color.toLowerCase();
-            if (color.includes('blue') || color === '#3b82f6') return 'Source';
-            if (color.includes('orange') || color === '#f97316') return 'Sink';
-            if (color.includes('green') || color === '#10b981') return 'Sanitiser';
-        }
-
-        return 'Internal';
-    },
 
     /**
      * Find node from event (copied from visualization.js)

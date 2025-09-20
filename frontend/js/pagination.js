@@ -1,7 +1,6 @@
 /* Pagination Module - Path Loading & Navigation */
 
 const Pagination = {
-    unfilteredPaths: [], // Store original paths for filtering
 
     init() {
         this.setupNavigationListeners();
