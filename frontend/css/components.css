@@ -181,7 +181,7 @@
 }
 
 .editable-path-number:hover {
-    background-color: rgba(var(--accent-color-rgb, 0, 123, 255), 0.1);
+    background-color: rgba(0, 123, 255, 0.1);
 }
 
 .clickable-counter {
