@@ -53,6 +53,7 @@ const Dashboard = {
 
         // Update path metrics
         document.getElementById('unsafe-paths-value').textContent = (data.unsafePaths || 0).toLocaleString();
+        document.getElementById('safe-paths-value').textContent = (data.safePaths || 0).toLocaleString();
     },
 
     /**
