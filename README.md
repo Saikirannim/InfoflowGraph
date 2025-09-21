@@ -205,8 +205,6 @@ private static final String PASSWORD = "northwind1";
 # Run the main application
 mvn exec:java -Dexec.mainClass="nz.ac.vuw.ecs.graphflow.WebServer"
 
-# Or run specific test with web interface
-mvn test -Dtest=Graph3Test  # Starts server and loads Flamingo graph
 ```
 
 6. **Access the web interface**
