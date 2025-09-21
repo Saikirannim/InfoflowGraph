@@ -30,8 +30,6 @@ const Dashboard = {
             this.updateCharts(data);
         }
 
-        // Update vulnerability highlights or hide card if no unsafe paths
-        this.updateVulnerabilityHighlights(data);
     },
 
     /**
@@ -54,78 +52,6 @@ const Dashboard = {
         document.getElementById('safe-paths-value').textContent = (data.safePaths || 0).toLocaleString();
     },
 
-    /**
-     * Update vulnerability highlights with top risky elements
-     * @param {Object} data - Analysis data containing vulnerabilities
-     */
-    updateVulnerabilityHighlights(data) {
-        // Find the vulnerability card by looking for the specific title
-        const vulnerabilityCard = Array.from(document.querySelectorAll('.dashboard-card.large')).find(card => {
-            const title = card.querySelector('h4');
-            return title && title.textContent.includes('Top Vulnerability Points');
-        });
-
-        // Hide vulnerability card if no unsafe paths found
-        if (!data.unsafePaths || data.unsafePaths === 0) {
-            if (vulnerabilityCard) {
-                vulnerabilityCard.style.display = 'none';
-            }
-            return;
-        }
-
-        // Show vulnerability card if it was hidden
-        if (vulnerabilityCard) {
-            vulnerabilityCard.style.display = 'block';
-        }
-
-        const vulnerabilities = data.vulnerabilities || {
-            riskiestSource: { id: '102', pathCount: 451 },
-            mostVulnerableSink: { id: '254', pathCount: 622 },
-            topChokePoint: { id: '189', pathCount: 890 }
-        };
-
-        // Update riskiest source
-        const riskiestElement = document.querySelector('[data-metric="riskiest-source"]');
-        if (vulnerabilities.riskiestSource && riskiestElement) {
-            const pathCount = vulnerabilities.riskiestSource.pathCount || 0;
-            const textContent = riskiestElement.querySelector('.text-content');
-            if (textContent) {
-                textContent.innerHTML = `<strong>Riskiest Source:</strong> Node ${vulnerabilities.riskiestSource.id} - (initiates ${pathCount.toLocaleString()} unsafe paths)`;
-            }
-            // Ensure icon is present
-            if (!riskiestElement.querySelector('.fa-triangle-exclamation')) {
-                riskiestElement.insertAdjacentHTML('afterbegin', '<i class="fa-solid fa-triangle-exclamation" style="color: #FFD43B;"></i>');
-            }
-        }
-
-        // Update most vulnerable sink
-        const vulnSinkElement = document.querySelector('[data-metric="vulnerable-sink"]');
-        if (vulnerabilities.mostVulnerableSink && vulnSinkElement) {
-            const pathCount = vulnerabilities.mostVulnerableSink.pathCount || 0;
-            const textContent = vulnSinkElement.querySelector('.text-content');
-            if (textContent) {
-                textContent.innerHTML = `<strong>Most Vulnerable Sink:</strong> Node ${vulnerabilities.mostVulnerableSink.id} - (terminates ${pathCount.toLocaleString()} unsafe paths)`;
-            }
-            // Ensure icon is present
-            if (!vulnSinkElement.querySelector('.fa-triangle-exclamation')) {
-                vulnSinkElement.insertAdjacentHTML('afterbegin', '<i class="fa-solid fa-triangle-exclamation" style="color: #FFD43B;"></i>');
-            }
-        }
-
-        // Update top choke point
-        const chokePointElement = document.querySelector('[data-metric="choke-point"]');
-        if (vulnerabilities.topChokePoint && chokePointElement) {
-            const pathCount = vulnerabilities.topChokePoint.pathCount || 0;
-            const textContent = chokePointElement.querySelector('.text-content');
-            if (textContent) {
-                textContent.innerHTML = `<strong>Top Choke Point:</strong> Node ${vulnerabilities.topChokePoint.id} - (present in ${pathCount.toLocaleString()} unsafe paths)`;
-            }
-            // Ensure icon is present
-            if (!chokePointElement.querySelector('.fa-triangle-exclamation')) {
-                chokePointElement.insertAdjacentHTML('afterbegin', '<i class="fa-solid fa-triangle-exclamation" style="color: #FFD43B;"></i>');
-            }
-        }
-    },
 
     /**
      * Initialize charts with data
@@ -225,7 +151,7 @@ const Dashboard = {
         this.lineChart = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: ['2', '3', '4', '5', '6', '7'],
+                labels: ['2', '3', '4', '5', '6'],
                 datasets: [{
                     data: pathLengthData,
                     backgroundColor: function(context) {
@@ -343,10 +269,10 @@ const Dashboard = {
     /**
      * Convert path length distribution to array format
      * @param {Object|Map} distribution - Path length distribution
-     * @returns {Array} Array of counts for lengths 2-7
+     * @returns {Array} Array of counts for lengths 2-6
      */
     convertPathLengthData(distribution) {
-        const lengths = [2, 3, 4, 5, 6, 7];
+        const lengths = [2, 3, 4, 5, 6];
         if (!distribution) return lengths.map(() => 0);
 
         if (distribution instanceof Map) {

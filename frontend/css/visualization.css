@@ -208,12 +208,14 @@
     z-index: 1; /* Behind other UI elements */
 }
 
-#canvas-placeholder {
+#canvas-placeholder, #safe-canvas-placeholder {
     display: flex; /* Use flex for centering */
     align-items: center;
     justify-content: center;
     height: 100%;
     min-height: 400px;
+    z-index: 1004; /* Above other UI elements */
+    position: relative;
 }
 
 .canvas-ready #path-visualization-canvas {

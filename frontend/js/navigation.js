@@ -13,6 +13,9 @@ const Navigation = {
         this.setupTabListeners();
         this.setupMenuListeners();
         this.setupFileListeners();
+
+        // Initially disable tabs that require a graph
+        this.updateTabStates();
     },
 
     setupTabListeners() {
@@ -117,21 +120,35 @@ const Navigation = {
             // Store current graph file for full graph view
             this.currentGraphFile = filename;
 
+            // Enable tabs now that graph is loaded
+            this.updateTabStates();
+
             // Switch to dashboard tab after successful load
             this.handleTabClick(DOM.tabDashboard, DOM.viewDashboard);
 
             // Clear filters after successful graph load (when data is valid)
             if (typeof Pagination !== 'undefined') {
-                // Reset filter form only (don't reload paths since we have new graph)
+                // Reset unsafe path filter form only (don't reload paths since we have new graph)
                 if (DOM.pathLengthSelect) DOM.pathLengthSelect.value = '';
                 if (DOM.sourceNodeSelect) DOM.sourceNodeSelect.value = '';
                 if (DOM.sinkNodeSelect) DOM.sinkNodeSelect.value = '';
                 if (DOM.containNodeInput) DOM.containNodeInput.value = '';
 
-                // Reset pagination state
+                // Reset unsafe path pagination state
                 AppState.currentPage = 0;
                 AppState.currentPathIndex = 0;
                 AppState.pathCache.clear();
+
+                // Reset safe path filter form
+                const safePathLengthSelect = document.getElementById('safe-path-length-select');
+                const safeSourceNodeSelect = document.getElementById('safe-source-node');
+                const safeSinkNodeSelect = document.getElementById('safe-sink-node');
+                const safeContainNodeInput = document.getElementById('safe-contain-node');
+
+                if (safePathLengthSelect) safePathLengthSelect.value = '';
+                if (safeSourceNodeSelect) safeSourceNodeSelect.value = '';
+                if (safeSinkNodeSelect) safeSinkNodeSelect.value = '';
+                if (safeContainNodeInput) safeContainNodeInput.value = '';
 
                 // Hide any lingering "no results found" popup
                 if (Pagination.hideNoResultsMessage) {
@@ -200,6 +217,7 @@ const Navigation = {
         // Add active class to selected tab and view
         activeTab.classList.add('active');
         activeView.classList.add('active');
+
 
         // Update query displays when switching to path explorer views
         if (activeView.id === 'unsafe-path-view' && typeof updateUnsafePathsQuery === 'function') {
@@ -394,15 +412,12 @@ const Navigation = {
         // Show loading overlay
         DOM.pathLoadingOverlay.classList.remove('hidden');
 
-        // Hide canvas and show placeholder
+        // Hide canvas and placeholder to avoid overlap
         const canvas = document.getElementById('path-visualization-canvas');
         const placeholder = document.getElementById('canvas-placeholder');
 
         if (canvas) canvas.style.display = 'none';
-        if (placeholder) {
-            placeholder.style.display = 'flex';
-            placeholder.textContent = 'Loading unsafe paths visualization...';
-        }
+        if (placeholder) placeholder.style.display = 'none';
 
     },
 
@@ -419,14 +434,7 @@ const Navigation = {
 
         if (canvas) canvas.style.display = 'block';
         if (placeholder) {
-            if (AppState.allPaths.length > 0) {
-                placeholder.style.display = 'none';
-            } else {
-                placeholder.style.display = 'flex';
-                placeholder.textContent = AppState.totalUnsafePaths === 0
-                    ? 'No unsafe paths found in this graph'
-                    : 'Load a graph and switch to this view to explore unsafe paths';
-            }
+            placeholder.style.display = 'none';
         }
 
     },
@@ -441,15 +449,12 @@ const Navigation = {
             safePathLoadingOverlay.classList.remove('hidden');
         }
 
-        // Hide canvas and show placeholder
+        // Hide canvas and placeholder to avoid overlap
         const canvas = document.getElementById('safe-path-visualization-canvas');
         const placeholder = document.getElementById('safe-canvas-placeholder');
 
         if (canvas) canvas.style.display = 'none';
-        if (placeholder) {
-            placeholder.style.display = 'flex';
-            placeholder.textContent = 'Loading safe paths visualization...';
-        }
+        if (placeholder) placeholder.style.display = 'none';
 
     },
 
@@ -469,14 +474,7 @@ const Navigation = {
 
         if (canvas) canvas.style.display = 'block';
         if (placeholder) {
-            if (AppState.allSafePaths && AppState.allSafePaths.length > 0) {
-                placeholder.style.display = 'none';
-            } else {
-                placeholder.style.display = 'flex';
-                placeholder.textContent = AppState.totalSafePaths === 0
-                    ? 'No safe paths found in this graph'
-                    : 'Load a graph and switch to this view to explore safe paths';
-            }
+            placeholder.style.display = 'none';
         }
 
     },
@@ -578,6 +576,31 @@ const Navigation = {
                 safeClearBtn.classList.remove('disabled');
                 safeClearBtn.title = 'Clear all filters';
             }
+        }
+    },
+
+    /**
+     * Update tab states based on whether a graph is loaded
+     */
+    updateTabStates() {
+        const graphRequiredTabs = [DOM.tabFullGraph, DOM.tabUnsafePath, DOM.tabSafePath];
+
+        if (this.currentGraphFile) {
+            // Graph loaded - enable all tabs
+            graphRequiredTabs.forEach(tab => {
+                tab.classList.remove('disabled');
+                tab.style.pointerEvents = 'auto';
+                tab.style.opacity = '1';
+                tab.title = '';
+            });
+        } else {
+            // No graph loaded - disable tabs that require a graph
+            graphRequiredTabs.forEach(tab => {
+                tab.classList.add('disabled');
+                tab.style.pointerEvents = 'none';
+                tab.style.opacity = '0.5';
+                tab.title = 'Load a graph first';
+            });
         }
     }
 

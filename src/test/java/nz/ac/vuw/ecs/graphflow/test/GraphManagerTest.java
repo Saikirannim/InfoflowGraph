@@ -105,14 +105,6 @@ public class GraphManagerTest {
         assertEquals(1, limited.size());
     }
 
-    @Test
-    @DisplayName("Test getTopVulnerabilities")
-    public void testGetTopVulnerabilities() {
-        Map<String, Object> vulnerabilities = graphManager.getTopVulnerabilities(5);
-        assertNotNull(vulnerabilities);
-        assertTrue(vulnerabilities.containsKey("riskiestSource"));
-        assertTrue(vulnerabilities.containsKey("mostVulnerableSink"));
-    }
 
     @AfterAll
     public static void close() {
