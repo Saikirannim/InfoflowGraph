@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?><graphml xmlns="http://graphml.graphdrawing.org/xmlns" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <key id="key0" for="node" attr.name="label" attr.type="string"/>
+    <key id="key1" for="node" attr.name="type" attr.type="string"/>
+    <graph edgedefault="directed">
+        <node id="n0">
+            <data key="key0">service-registry-0</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n1">
+            <data key="key0">json-serializer-1</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n2">
+            <data key="key0">payment-processing-worker-2</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n3">
+            <data key="key0">payment-processing-worker-3</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n4">
+            <data key="key0">service-registry-4</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n5">
+            <data key="key0">internal-monitoring-alert-5</data>
+            <data key="key1">Source</data>
+        </node>
+        <node id="n6">
+            <data key="key0">auth-service-6</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n7">
+            <data key="key0">payment-processing-worker-7</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n8">
+            <data key="key0">email-notification-dispatcher-8</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n9">
+            <data key="key0">json-serializer-9</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n10">
+            <data key="key0">event-handler-10</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n11">
+            <data key="key0">data-transfer-object-11</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n12">
+            <data key="key0">event-broker-12</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n13">
+            <data key="key0">product-repository-13</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n14">
+            <data key="key0">user-data-store-14</data>
+            <data key="key1">Sink</data>
+        </node>
+        <node id="n15">
+            <data key="key0">json-serializer-15</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n16">
+            <data key="key0">shared-logging-service-16</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n17">
+            <data key="key0">url-redirect-validator-17</data>
+            <data key="key1">Sanitiser</data>
+        </node>
+        <node id="n18">
+            <data key="key0">user-profile-service-18</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n19">
+            <data key="key0">auth-service-19</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n20">
+            <data key="key0">request-throttler-20</data>
+            <data key="key1">Sanitiser</data>
+        </node>
+        <node id="n21">
+            <data key="key0">user-profile-service-21</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n22">
+            <data key="key0">config-file-loader-22</data>
+            <data key="key1">Source</data>
+        </node>
+        <node id="n23">
+            <data key="key0">order-processor-23</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n24">
+            <data key="key0">payment-processing-worker-24</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n25">
+            <data key="key0">inventory-management-service-25</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n26">
+            <data key="key0">data-access-object-26</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n27">
+            <data key="key0">public-api-endpoint-27</data>
+            <data key="key1">Source</data>
+        </node>
+        <node id="n28">
+            <data key="key0">data-access-object-28</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="n29">
+            <data key="key0">user-controller-29</data>
+            <data key="key1">Internal</data>
+        </node>
+        <edge source="n27" target="n3"/>
+        <edge source="n25" target="n13"/>
+        <edge source="n0" target="n14"/>
+        <edge source="n27" target="n15"/>
+        <edge source="n12" target="n22"/>
+        <edge source="n23" target="n29"/>
+        <edge source="n27" target="n7"/>
+        <edge source="n20" target="n29"/>
+        <edge source="n7" target="n27"/>
+        <edge source="n23" target="n26"/>
+        <edge source="n9" target="n15"/>
+        <edge source="n3" target="n15"/>
+        <edge source="n25" target="n22"/>
+        <edge source="n19" target="n13"/>
+        <edge source="n19" target="n12"/>
+        <edge source="n29" target="n5"/>
+        <edge source="n9" target="n4"/>
+        <edge source="n0" target="n17"/>
+        <edge source="n20" target="n0"/>
+        <edge source="n28" target="n18"/>
+        <edge source="n27" target="n2"/>
+        <edge source="n12" target="n0"/>
+        <edge source="n25" target="n12"/>
+        <edge source="n22" target="n26"/>
+        <edge source="n2" target="n21"/>
+        <edge source="n21" target="n24"/>
+        <edge source="n14" target="n7"/>
+        <edge source="n29" target="n24"/>
+        <edge source="n15" target="n25"/>
+        <edge source="n20" target="n24"/>
+        <edge source="n6" target="n15"/>
+    </graph>
+</graphml>
