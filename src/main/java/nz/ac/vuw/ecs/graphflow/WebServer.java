@@ -98,7 +98,7 @@ public class WebServer {
                 List<PathVisualization> paths = graphManager.getUnsafePathsPaginated(
                     page * size, // offset
                     size,        // limit
-                    7,           // maxPathLength
+                    6,           // maxPathLength
                     pathLength,  // pathLength filter
                     sourceId,    // sourceId filter
                     sinkId,      // sinkId filter
@@ -106,10 +106,10 @@ public class WebServer {
                 );
 
                 // Get total count for pagination
-                long totalCount = graphManager.getUnsafePathsTotalCount(7, pathLength, sourceId, sinkId, containsNodeId);
+                long totalCount = graphManager.getUnsafePathsTotalCount(6, pathLength, sourceId, sinkId, containsNodeId);
 
                 // Generate query string for display
-                String queryString = graphManager.generateUnsafePathsQuery(7, pathLength, sourceId, sinkId, containsNodeId);
+                String queryString = graphManager.generateUnsafePathsQuery(6, pathLength, sourceId, sinkId, containsNodeId);
 
                 // Get source and sink IDs for dropdown population (only on first page)
                 Map<String, Object> response = new HashMap<>();
@@ -166,7 +166,7 @@ public class WebServer {
                 List<PathVisualization> paths = graphManager.getSafePathsPaginated(
                     page * size, // offset
                     size,        // limit
-                    7,           // maxPathLength
+                    6,           // maxPathLength
                     pathLength,  // pathLength filter
                     sourceId,    // sourceId filter
                     sinkId,      // sinkId filter
@@ -174,10 +174,10 @@ public class WebServer {
                 );
 
                 // Get total count for pagination
-                long totalCount = graphManager.getSafePathsTotalCount(7, pathLength, sourceId, sinkId, containsNodeId);
+                long totalCount = graphManager.getSafePathsTotalCount(6, pathLength, sourceId, sinkId, containsNodeId);
 
                 // Generate query string for display
-                String queryString = graphManager.generateSafePathsQuery(7, pathLength, sourceId, sinkId, containsNodeId);
+                String queryString = graphManager.generateSafePathsQuery(6, pathLength, sourceId, sinkId, containsNodeId);
 
                 // Get source and sink IDs for dropdown population (only on first page)
                 Map<String, Object> response = new HashMap<>();
@@ -216,15 +216,10 @@ public class WebServer {
 
                 // Determine which graph file to load.
                 String graphToLoad = getGraphFileName(request.filename);
-                final int maxPathLength = 7;
+                final int maxPathLength = 6;
 
                 // Run the analysis using the single driver connection.
                 DashboardData analysisData = performAnalysis(driver, graphToLoad, maxPathLength);
-
-                // Get vulnerability data
-                GraphManager graphManager = new GraphManager(driver);
-                Map<String, Object> vulnerabilities = graphManager.getTopVulnerabilities(maxPathLength);
-                analysisData.setVulnerabilities(vulnerabilities);
 
                 // Send the successful results back to the frontend as JSON.
                 ctx.json(analysisData);
@@ -263,15 +258,10 @@ public class WebServer {
 
                 // Save temporary file and analyze
                 String tempFilename = saveTemporaryFile(request.filename, request.content);
-                final int maxPathLength = 7;
+                final int maxPathLength = 6;
 
                 // Run analysis using temporary file
                 DashboardData analysisData = performAnalysisFromTempFile(driver, tempFilename, maxPathLength);
-
-                // Get vulnerability data
-                GraphManager graphManager = new GraphManager(driver);
-                Map<String, Object> vulnerabilities = graphManager.getTopVulnerabilities(maxPathLength);
-                analysisData.setVulnerabilities(vulnerabilities);
 
                 // Send results back
                 ctx.json(analysisData);

@@ -113,7 +113,7 @@
                                 <div class="text">
                                     <div class="value" id="unsafe-paths-value">0</div>
                                     <div class="label">Total Unsafe Paths</div>
-                                    <div class="description">(Analysis based on paths up to 7 hops)</div>
+                                    <div class="description">(Analysis based on paths up to 6 hops)</div>
                                 </div>
                             </li>
                             <li class="metric-item">
@@ -131,29 +131,6 @@
                         <div class="line-chart-container">
                             <canvas id="path-length-chart"></canvas>
                         </div>
-                    </div>
-                    <div class="dashboard-card large">
-                        <h4>Top Vulnerability Points</h4>
-                        <ul class="metric-list text-only">
-                            <li class="metric-item" data-metric="riskiest-source">
-                                <i class="fa-solid fa-triangle-exclamation" style="color: #FFD43B;"></i>
-                                <div class="text-content">
-                                    <strong>Riskiest Source:</strong> Node ID 102 - (initiates 451 unsafe paths)
-                                </div>
-                            </li>
-                            <li class="metric-item" data-metric="vulnerable-sink">
-                                <i class="fa-solid fa-triangle-exclamation" style="color: #FFD43B;"></i>
-                                <div class="text-content">
-                                    <strong>Most Vulnerable Sink:</strong> Node ID 254 - (terminates 622 unsafe paths)
-                                </div>
-                            </li>
-                            <li class="metric-item" data-metric="choke-point">
-                                <i class="fa-solid fa-triangle-exclamation" style="color: #FFD43B;"></i>
-                                <div class="text-content">
-                                    <strong>Top Choke Point:</strong> Node ID 189 - (present in 890 unsafe paths)
-                                </div>
-                            </li>
-                        </ul>
                     </div>
                 </div>
             </section>
@@ -262,7 +239,6 @@
                             <option value="4">4 hops</option>
                             <option value="5">5 hops</option>
                             <option value="6">6 hops</option>
-                            <option value="7">7 hops</option>
                         </select>
                     </div>
                     <div class="filter-group">
@@ -297,8 +273,7 @@
                 <!-- Visualization Canvas -->
                 <div id="canvas-container">
                     <canvas id="path-visualization-canvas"></canvas>
-                    <div id="canvas-placeholder" class="placeholder-text">
-                        Load a graph and switch to this view to explore unsafe paths
+                    <div id="canvas-placeholder" class="placeholder-text" style="display: none;">
                     </div>
                 </div>
 
@@ -363,7 +338,6 @@
                             <option value="4">4 hops</option>
                             <option value="5">5 hops</option>
                             <option value="6">6 hops</option>
-                            <option value="7">7 hops</option>
                         </select>
                     </div>
                     <div class="filter-group">
@@ -398,8 +372,7 @@
                 <!-- Visualization Canvas -->
                 <div id="safe-canvas-container">
                     <canvas id="safe-path-visualization-canvas"></canvas>
-                    <div id="safe-canvas-placeholder" class="placeholder-text">
-                        Load a graph and switch to this view to explore safe paths
+                    <div id="safe-canvas-placeholder" class="placeholder-text" style="display: none;">
                     </div>
                 </div>
 

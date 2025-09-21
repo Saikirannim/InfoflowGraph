@@ -10,9 +10,10 @@
 
 .dashboard-grid {
     display: none; /* Initially hidden */
-    grid-template-columns: repeat(3, 1fr); /* 3 equal columns */
-    grid-auto-rows: minmax(280px, auto); /* Consistent row heights */
+    grid-template-columns: repeat(3, 1fr); /* 3 equal columns for perfect card distribution */
+    grid-template-rows: minmax(300px, auto) minmax(280px, auto); /* Two rows to fill the screen */
     gap: 25px;
+    height: calc(100vh - var(--header-height) - 60px); /* Fill available screen height */
 }
 
 .dashboard-grid.visible {
