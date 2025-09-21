@@ -2,18 +2,20 @@
 
 /* Dashboard View Layout */
 #dashboard-view {
-    padding: 30px;
+    padding: 20px 30px 30px 30px; /* Reduced top padding */
     box-sizing: border-box;
     overflow-y: auto;
     height: 100%;
+    max-height: 100vh; /* Ensure proper viewport height */
 }
 
 .dashboard-grid {
     display: none; /* Initially hidden */
     grid-template-columns: repeat(3, 1fr); /* 3 equal columns for perfect card distribution */
-    grid-template-rows: minmax(300px, auto) minmax(280px, auto); /* Two rows to fill the screen */
+    grid-template-rows: auto auto; /* Let rows size automatically */
     gap: 25px;
-    height: calc(100vh - var(--header-height) - 60px); /* Fill available screen height */
+    min-height: calc(100vh - var(--header-height) - 100px); /* Minimum height with more padding */
+    padding-bottom: 40px; /* Extra bottom padding to prevent overlap */
 }
 
 .dashboard-grid.visible {
@@ -47,7 +49,7 @@
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    min-height: 280px; /* Ensure consistent card heights */
+    min-height: 250px; /* Reduced minimum height */
     justify-content: space-between;
 }
 
@@ -222,5 +224,42 @@
 .dashboard-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* Responsive Design for Smaller Screens (13" MacBook etc.) */
+@media screen and (max-height: 900px) {
+    #dashboard-view {
+        padding: 15px 25px 25px 25px; /* Further reduced padding */
+    }
+
+    .dashboard-grid {
+        gap: 20px; /* Reduced gap */
+        padding-bottom: 30px; /* Reduced bottom padding */
+    }
+
+    .dashboard-card {
+        min-height: 220px; /* Further reduced minimum height */
+        padding: 20px; /* Reduced padding */
+    }
+
+    .dashboard-card h4 {
+        font-size: 1.1em; /* Slightly smaller headers */
+        margin-bottom: 15px;
+    }
+
+    .line-chart-container {
+        height: 200px; /* Reduced chart height */
+    }
+}
+
+@media screen and (max-height: 800px) {
+    .dashboard-card {
+        min-height: 200px; /* Even smaller for very small screens */
+        padding: 18px;
+    }
+
+    .dashboard-grid {
+        gap: 15px; /* Even smaller gaps */
+    }
 }
 

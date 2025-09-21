@@ -230,6 +230,13 @@
                 <!-- Side Menu for Filters -->
                 <aside id="side-menu">
                     <h3>Filter Unsafe Paths</h3>
+
+                    <!-- Query Display Section -->
+                    <div class="query-section">
+                        <h4>Cypher Query</h4>
+                        <pre id="unsafe-query-display" class="query-display">No query loaded</pre>
+                    </div>
+
                     <div class="filter-group">
                         <label for="path-length-select">Path Length</label>
                         <select id="path-length-select">
@@ -256,12 +263,6 @@
                     <div class="filter-group">
                         <label for="contain-node">Path must contain node:</label>
                         <input type="text" id="contain-node" placeholder="Enter Node ID (e.g., n189)">
-                    </div>
-
-                    <!-- Query Display Section -->
-                    <div class="query-section">
-                        <h4>Cypher Query</h4>
-                        <pre id="unsafe-query-display" class="query-display">No query loaded</pre>
                     </div>
 
                     <div class="action-buttons">
@@ -329,6 +330,13 @@
                 <!-- Side Menu for Filters -->
                 <aside id="safe-side-menu">
                     <h3>Filter Safe Paths</h3>
+
+                    <!-- Query Display Section -->
+                    <div class="query-section">
+                        <h4>Cypher Query</h4>
+                        <pre id="safe-query-display" class="query-display">No query loaded</pre>
+                    </div>
+
                     <div class="filter-group">
                         <label for="safe-path-length-select">Path Length</label>
                         <select id="safe-path-length-select">
@@ -355,12 +363,6 @@
                     <div class="filter-group">
                         <label for="safe-contain-node">Path must contain node:</label>
                         <input type="text" id="safe-contain-node" placeholder="Enter Node ID (e.g., n189)">
-                    </div>
-
-                    <!-- Query Display Section -->
-                    <div class="query-section">
-                        <h4>Cypher Query</h4>
-                        <pre id="safe-query-display" class="query-display">No query loaded</pre>
                     </div>
 
                     <div class="action-buttons">

@@ -3,1008 +3,1008 @@
     <key id="key1" for="node" attr.name="type" attr.type="string"/>
     <graph edgedefault="directed">
         <node id="0">
-            <data key="key0">mobile-client-request-0</data>
-            <data key="key1">Source</data>
+            <data key="key0">external-api-client-0</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="1">
-            <data key="key0">public-api-endpoint-1</data>
-            <data key="key1">Source</data>
+            <data key="key0">payment-processing-worker-1</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="2">
-            <data key="key0">cli-tool-input-2</data>
-            <data key="key1">Source</data>
+            <data key="key0">event-handler-2</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="3">
-            <data key="key0">mobile-client-request-3</data>
-            <data key="key1">Source</data>
+            <data key="key0">output-encoder-3</data>
+            <data key="key1">Sanitiser</data>
         </node>
         <node id="4">
-            <data key="key0">query-param-reader-4</data>
-            <data key="key1">Source</data>
+            <data key="key0">service-registry-4</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="5">
-            <data key="key0">http-request-parser-5</data>
-            <data key="key1">Source</data>
+            <data key="key0">data-transfer-object-5</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="6">
-            <data key="key0">json-schema-validator-6</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">event-handler-6</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="7">
-            <data key="key0">output-encoder-7</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">billing-system-api-7</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="8">
-            <data key="key0">output-encoder-8</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">cache-manager-8</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="9">
-            <data key="key0">oauth-scope-checker-9</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">user-controller-9</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="10">
-            <data key="key0">user-input-form-10</data>
-            <data key="key1">Source</data>
+            <data key="key0">inventory-management-service-10</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="11">
-            <data key="key0">public-api-endpoint-11</data>
-            <data key="key1">Source</data>
+            <data key="key0">data-access-object-11</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="12">
-            <data key="key0">cache-manager-12</data>
+            <data key="key0">data-transfer-object-12</data>
             <data key="key1">Internal</data>
         </node>
         <node id="13">
-            <data key="key0">regex-filter-13</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">event-handler-13</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="14">
-            <data key="key0">http-request-parser-14</data>
-            <data key="key1">Source</data>
+            <data key="key0">rbac-authorizer-14</data>
+            <data key="key1">Sanitiser</data>
         </node>
         <node id="15">
-            <data key="key0">output-encoder-15</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">user-controller-15</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="16">
-            <data key="key0">url-redirect-validator-16</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">cli-tool-input-16</data>
+            <data key="key1">Source</data>
         </node>
         <node id="17">
-            <data key="key0">user-input-form-17</data>
-            <data key="key1">Source</data>
+            <data key="key0">shared-logging-service-17</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="18">
-            <data key="key0">xss-sanitiser-18</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">authentication-service-18</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="19">
-            <data key="key0">pii-scrubber-19</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">html-template-engine-19</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="20">
-            <data key="key0">admin-dashboard-action-20</data>
-            <data key="key1">Source</data>
+            <data key="key0">product-repository-20</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="21">
-            <data key="key0">scheduled-job-trigger-21</data>
-            <data key="key1">Source</data>
-        </node>
-        <node id="22">
-            <data key="key0">env-variable-reader-22</data>
-            <data key="key1">Source</data>
-        </node>
-        <node id="23">
-            <data key="key0">internal-monitoring-alert-23</data>
-            <data key="key1">Source</data>
-        </node>
-        <node id="24">
-            <data key="key0">url-redirect-validator-24</data>
+            <data key="key0">csrf-token-validator-21</data>
             <data key="key1">Sanitiser</data>
         </node>
+        <node id="22">
+            <data key="key0">billing-system-api-22</data>
+            <data key="key1">Sink</data>
+        </node>
+        <node id="23">
+            <data key="key0">order-processor-23</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="24">
+            <data key="key0">user-login-form-24</data>
+            <data key="key1">Source</data>
+        </node>
         <node id="25">
-            <data key="key0">graphql-resolver-25</data>
+            <data key="key0">websocket-listener-25</data>
             <data key="key1">Source</data>
         </node>
         <node id="26">
-            <data key="key0">user-login-form-26</data>
-            <data key="key1">Source</data>
+            <data key="key0">shared-logging-service-26</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="27">
-            <data key="key0">internal-monitoring-alert-27</data>
-            <data key="key1">Source</data>
-        </node>
-        <node id="28">
-            <data key="key0">rbac-authorizer-28</data>
+            <data key="key0">rbac-authorizer-27</data>
             <data key="key1">Sanitiser</data>
         </node>
+        <node id="28">
+            <data key="key0">metrics-dashboard-updater-28</data>
+            <data key="key1">Sink</data>
+        </node>
         <node id="29">
-            <data key="key0">user-input-form-29</data>
+            <data key="key0">public-api-endpoint-29</data>
             <data key="key1">Source</data>
         </node>
         <node id="30">
-            <data key="key0">message-queue-consumer-30</data>
-            <data key="key1">Source</data>
+            <data key="key0">json-serializer-30</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="31">
-            <data key="key0">admin-dashboard-action-31</data>
-            <data key="key1">Source</data>
+            <data key="key0">email-notification-dispatcher-31</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="32">
-            <data key="key0">http-request-parser-32</data>
-            <data key="key1">Source</data>
+            <data key="key0">business-logic-facade-32</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="33">
-            <data key="key0">user-login-form-33</data>
-            <data key="key1">Source</data>
+            <data key="key0">user-controller-33</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="34">
-            <data key="key0">query-param-reader-34</data>
-            <data key="key1">Source</data>
+            <data key="key0">shared-logging-service-34</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="35">
-            <data key="key0">audit-log-writer-35</data>
-            <data key="key1">Sink</data>
+            <data key="key0">authentication-service-35</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="36">
-            <data key="key0">file-upload-handler-36</data>
-            <data key="key1">Source</data>
+            <data key="key0">event-broker-36</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="37">
-            <data key="key0">url-redirect-validator-37</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">event-handler-37</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="38">
-            <data key="key0">http-request-parser-38</data>
-            <data key="key1">Source</data>
+            <data key="key0">event-handler-38</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="39">
-            <data key="key0">permission-checker-39</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">data-transfer-object-39</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="40">
-            <data key="key0">iot-device-stream-40</data>
-            <data key="key1">Source</data>
+            <data key="key0">data-access-object-40</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="41">
-            <data key="key0">payment-gateway-executor-41</data>
-            <data key="key1">Sink</data>
+            <data key="key0">service-registry-41</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="42">
-            <data key="key0">user-input-form-42</data>
-            <data key="key1">Source</data>
+            <data key="key0">shipping-calculator-engine-42</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="43">
-            <data key="key0">cli-tool-input-43</data>
-            <data key="key1">Source</data>
+            <data key="key0">service-registry-43</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="44">
-            <data key="key0">user-profile-service-44</data>
+            <data key="key0">shared-logging-service-44</data>
             <data key="key1">Internal</data>
         </node>
         <node id="45">
-            <data key="key0">xss-sanitiser-45</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">cache-manager-45</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="46">
-            <data key="key0">html-escaper-46</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">service-registry-46</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="47">
-            <data key="key0">message-queue-consumer-47</data>
-            <data key="key1">Source</data>
+            <data key="key0">user-profile-service-47</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="48">
-            <data key="key0">internal-monitoring-alert-48</data>
-            <data key="key1">Source</data>
+            <data key="key0">authentication-service-48</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="49">
-            <data key="key0">scheduled-job-trigger-49</data>
-            <data key="key1">Source</data>
+            <data key="key0">shared-logging-service-49</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="50">
-            <data key="key0">api-gateway-50</data>
-            <data key="key1">Source</data>
+            <data key="key0">business-logic-facade-50</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="51">
-            <data key="key0">shared-logging-service-51</data>
+            <data key="key0">cache-manager-51</data>
             <data key="key1">Internal</data>
         </node>
         <node id="52">
-            <data key="key0">json-schema-validator-52</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">order-processor-52</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="53">
-            <data key="key0">graphql-resolver-53</data>
-            <data key="key1">Source</data>
+            <data key="key0">cache-manager-53</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="54">
-            <data key="key0">request-throttler-54</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">inventory-management-service-54</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="55">
-            <data key="key0">admin-dashboard-action-55</data>
-            <data key="key1">Source</data>
+            <data key="key0">url-redirect-validator-55</data>
+            <data key="key1">Sanitiser</data>
         </node>
         <node id="56">
-            <data key="key0">secrets-vault-validator-56</data>
+            <data key="key0">pii-scrubber-56</data>
             <data key="key1">Sanitiser</data>
         </node>
         <node id="57">
-            <data key="key0">data-warehouse-etl-57</data>
-            <data key="key1">Sink</data>
+            <data key="key0">shipping-calculator-engine-57</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="58">
-            <data key="key0">jwt-token-verifier-58</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">cache-manager-58</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="59">
-            <data key="key0">rbac-authorizer-59</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">event-broker-59</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="60">
-            <data key="key0">iot-device-stream-60</data>
-            <data key="key1">Source</data>
+            <data key="key0">metrics-dashboard-updater-60</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="61">
-            <data key="key0">xss-sanitiser-61</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">order-processor-61</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="62">
-            <data key="key0">oauth-callback-handler-62</data>
-            <data key="key1">Source</data>
+            <data key="key0">data-transfer-object-62</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="63">
-            <data key="key0">user-input-form-63</data>
-            <data key="key1">Source</data>
+            <data key="key0">metrics-dashboard-updater-63</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="64">
-            <data key="key0">message-queue-consumer-64</data>
-            <data key="key1">Source</data>
+            <data key="key0">api-gateway-router-64</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="65">
-            <data key="key0">jwt-token-verifier-65</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">json-serializer-65</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="66">
-            <data key="key0">csrf-token-validator-66</data>
+            <data key="key0">pii-scrubber-66</data>
             <data key="key1">Sanitiser</data>
         </node>
         <node id="67">
-            <data key="key0">message-queue-consumer-67</data>
-            <data key="key1">Source</data>
+            <data key="key0">auth-service-67</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="68">
-            <data key="key0">jwt-token-verifier-68</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">metrics-dashboard-updater-68</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="69">
-            <data key="key0">email-notification-dispatcher-69</data>
+            <data key="key0">data-transfer-object-69</data>
             <data key="key1">Internal</data>
         </node>
         <node id="70">
-            <data key="key0">config-file-loader-70</data>
-            <data key="key1">Source</data>
-        </node>
-        <node id="71">
-            <data key="key0">regex-filter-71</data>
-            <data key="key1">Sanitiser</data>
-        </node>
-        <node id="72">
-            <data key="key0">rbac-authorizer-72</data>
-            <data key="key1">Sanitiser</data>
-        </node>
-        <node id="73">
-            <data key="key0">request-throttler-73</data>
-            <data key="key1">Sanitiser</data>
-        </node>
-        <node id="74">
-            <data key="key0">data-masking-service-74</data>
-            <data key="key1">Sanitiser</data>
-        </node>
-        <node id="75">
-            <data key="key0">config-file-loader-75</data>
-            <data key="key1">Source</data>
-        </node>
-        <node id="76">
-            <data key="key0">data-warehouse-etl-76</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="77">
-            <data key="key0">sql-injection-filter-77</data>
-            <data key="key1">Sanitiser</data>
-        </node>
-        <node id="78">
-            <data key="key0">business-logic-facade-78</data>
+            <data key="key0">data-transfer-object-70</data>
             <data key="key1">Internal</data>
         </node>
-        <node id="79">
-            <data key="key0">transaction-outbox-79</data>
+        <node id="71">
+            <data key="key0">inventory-management-service-71</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="72">
+            <data key="key0">html-template-engine-72</data>
             <data key="key1">Sink</data>
+        </node>
+        <node id="73">
+            <data key="key0">cli-tool-input-73</data>
+            <data key="key1">Source</data>
+        </node>
+        <node id="74">
+            <data key="key0">user-controller-74</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="75">
+            <data key="key0">shared-logging-service-75</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="76">
+            <data key="key0">cache-manager-76</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="77">
+            <data key="key0">inventory-management-service-77</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="78">
+            <data key="key0">internal-monitoring-alert-78</data>
+            <data key="key1">Source</data>
+        </node>
+        <node id="79">
+            <data key="key0">event-broker-79</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="80">
-            <data key="key0">user-data-store-80</data>
-            <data key="key1">Sink</data>
+            <data key="key0">json-serializer-80</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="81">
-            <data key="key0">html-escaper-81</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">payment-processing-worker-81</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="82">
-            <data key="key0">secrets-vault-validator-82</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">data-transfer-object-82</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="83">
-            <data key="key0">input-validator-83</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">user-profile-service-83</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="84">
-            <data key="key0">html-escaper-84</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">service-registry-84</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="85">
-            <data key="key0">request-throttler-85</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">product-repository-85</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="86">
-            <data key="key0">system-command-shell-86</data>
-            <data key="key1">Sink</data>
+            <data key="key0">oauth-scope-checker-86</data>
+            <data key="key1">Sanitiser</data>
         </node>
         <node id="87">
             <data key="key0">event-handler-87</data>
             <data key="key1">Internal</data>
         </node>
         <node id="88">
-            <data key="key0">pii-scrubber-88</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">user-profile-service-88</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="89">
-            <data key="key0">sql-injection-filter-89</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">inventory-management-service-89</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="90">
-            <data key="key0">user-session-manager-90</data>
-            <data key="key1">Sink</data>
+            <data key="key0">user-profile-service-90</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="91">
-            <data key="key0">url-redirect-validator-91</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">event-handler-91</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="92">
-            <data key="key0">rbac-authorizer-92</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">email-notification-dispatcher-92</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="93">
-            <data key="key0">xss-sanitiser-93</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">html-template-engine-93</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="94">
-            <data key="key0">cli-tool-input-94</data>
-            <data key="key1">Source</data>
+            <data key="key0">json-serializer-94</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="95">
-            <data key="key0">admin-dashboard-action-95</data>
-            <data key="key1">Source</data>
+            <data key="key0">shipping-calculator-engine-95</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="96">
-            <data key="key0">permission-checker-96</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">external-api-client-96</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="97">
-            <data key="key0">html-escaper-97</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">service-registry-97</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="98">
-            <data key="key0">rbac-authorizer-98</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">system-command-shell-98</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="99">
-            <data key="key0">smtp-email-sender-99</data>
-            <data key="key1">Sink</data>
+            <data key="key0">cache-manager-99</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="100">
-            <data key="key0">url-redirect-validator-100</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">product-repository-100</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="101">
-            <data key="key0">file-upload-handler-101</data>
-            <data key="key1">Source</data>
+            <data key="key0">shared-logging-service-101</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="102">
-            <data key="key0">payment-gateway-executor-102</data>
-            <data key="key1">Sink</data>
+            <data key="key0">authentication-service-102</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="103">
-            <data key="key0">type-caster-103</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">authentication-service-103</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="104">
-            <data key="key0">reflection-api-service-104</data>
-            <data key="key1">Sink</data>
+            <data key="key0">cache-manager-104</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="105">
-            <data key="key0">user-login-form-105</data>
-            <data key="key1">Source</data>
+            <data key="key0">service-registry-105</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="106">
-            <data key="key0">data-masking-service-106</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">push-notification-service-106</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="107">
-            <data key="key0">xss-sanitiser-107</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">graphql-resolver-107</data>
+            <data key="key1">Source</data>
         </node>
         <node id="108">
-            <data key="key0">html-escaper-108</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">scheduled-job-trigger-108</data>
+            <data key="key1">Source</data>
         </node>
         <node id="109">
-            <data key="key0">output-encoder-109</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">event-broker-109</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="110">
-            <data key="key0">user-input-form-110</data>
+            <data key="key0">public-api-endpoint-110</data>
             <data key="key1">Source</data>
         </node>
         <node id="111">
-            <data key="key0">secrets-vault-validator-111</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">order-processor-111</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="112">
-            <data key="key0">oauth-scope-checker-112</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">user-controller-112</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="113">
-            <data key="key0">html-escaper-113</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">order-processor-113</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="114">
-            <data key="key0">file-logger-114</data>
-            <data key="key1">Sink</data>
+            <data key="key0">rbac-authorizer-114</data>
+            <data key="key1">Sanitiser</data>
         </node>
         <node id="115">
-            <data key="key0">data-masking-service-115</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">service-registry-115</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="116">
-            <data key="key0">output-encoder-116</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">file-upload-handler-116</data>
+            <data key="key1">Source</data>
         </node>
         <node id="117">
-            <data key="key0">rate-limiter-117</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">cache-manager-117</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="118">
-            <data key="key0">order-processor-118</data>
+            <data key="key0">user-controller-118</data>
             <data key="key1">Internal</data>
         </node>
         <node id="119">
-            <data key="key0">type-caster-119</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">event-handler-119</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="120">
-            <data key="key0">pii-scrubber-120</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">smtp-email-sender-120</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="121">
-            <data key="key0">system-command-shell-121</data>
-            <data key="key1">Sink</data>
+            <data key="key0">user-input-form-121</data>
+            <data key="key1">Source</data>
         </node>
         <node id="122">
-            <data key="key0">user-session-manager-122</data>
-            <data key="key1">Sink</data>
+            <data key="key0">data-transfer-object-122</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="123">
-            <data key="key0">payment-gateway-executor-123</data>
+            <data key="key0">smtp-email-sender-123</data>
             <data key="key1">Sink</data>
         </node>
         <node id="124">
-            <data key="key0">user-session-manager-124</data>
-            <data key="key1">Sink</data>
+            <data key="key0">business-logic-facade-124</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="125">
-            <data key="key0">billing-system-api-125</data>
-            <data key="key1">Sink</data>
+            <data key="key0">user-profile-service-125</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="126">
-            <data key="key0">config-file-loader-126</data>
-            <data key="key1">Source</data>
+            <data key="key0">authentication-service-126</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="127">
-            <data key="key0">public-api-endpoint-127</data>
-            <data key="key1">Source</data>
+            <data key="key0">data-transfer-object-127</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="128">
-            <data key="key0">websocket-listener-128</data>
-            <data key="key1">Source</data>
+            <data key="key0">authentication-service-128</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="129">
-            <data key="key0">db-query-executor-129</data>
-            <data key="key1">Sink</data>
+            <data key="key0">shipping-calculator-engine-129</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="130">
-            <data key="key0">system-command-shell-130</data>
-            <data key="key1">Sink</data>
+            <data key="key0">oauth-scope-checker-130</data>
+            <data key="key1">Sanitiser</data>
         </node>
         <node id="131">
-            <data key="key0">db-query-executor-131</data>
-            <data key="key1">Sink</data>
+            <data key="key0">business-logic-facade-131</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="132">
-            <data key="key0">json-schema-validator-132</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">order-processor-132</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="133">
-            <data key="key0">output-encoder-133</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">business-logic-facade-133</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="134">
-            <data key="key0">rbac-authorizer-134</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">api-gateway-router-134</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="135">
-            <data key="key0">filesystem-archiver-135</data>
-            <data key="key1">Sink</data>
+            <data key="key0">event-handler-135</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="136">
-            <data key="key0">admin-dashboard-action-136</data>
-            <data key="key1">Source</data>
-        </node>
-        <node id="137">
-            <data key="key0">regex-filter-137</data>
-            <data key="key1">Sanitiser</data>
-        </node>
-        <node id="138">
-            <data key="key0">jwt-token-verifier-138</data>
-            <data key="key1">Sanitiser</data>
-        </node>
-        <node id="139">
-            <data key="key0">rate-limiter-139</data>
-            <data key="key1">Sanitiser</data>
-        </node>
-        <node id="140">
-            <data key="key0">sql-param-binder-140</data>
-            <data key="key1">Sanitiser</data>
-        </node>
-        <node id="141">
-            <data key="key0">smtp-email-sender-141</data>
+            <data key="key0">user-session-manager-136</data>
             <data key="key1">Sink</data>
         </node>
+        <node id="137">
+            <data key="key0">elasticsearch-indexer-137</data>
+            <data key="key1">Sink</data>
+        </node>
+        <node id="138">
+            <data key="key0">cache-manager-138</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="139">
+            <data key="key0">config-file-loader-139</data>
+            <data key="key1">Source</data>
+        </node>
+        <node id="140">
+            <data key="key0">email-notification-dispatcher-140</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="141">
+            <data key="key0">service-registry-141</data>
+            <data key="key1">Internal</data>
+        </node>
         <node id="142">
-            <data key="key0">pii-scrubber-142</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">shipping-calculator-engine-142</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="143">
-            <data key="key0">json-schema-validator-143</data>
+            <data key="key0">jwt-token-verifier-143</data>
             <data key="key1">Sanitiser</data>
         </node>
         <node id="144">
-            <data key="key0">user-profile-service-144</data>
-            <data key="key1">Internal</data>
+            <data key="key0">payment-gateway-executor-144</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="145">
-            <data key="key0">data-masking-service-145</data>
+            <data key="key0">regex-filter-145</data>
             <data key="key1">Sanitiser</data>
         </node>
         <node id="146">
-            <data key="key0">oauth-scope-checker-146</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">shared-logging-service-146</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="147">
-            <data key="key0">sql-injection-filter-147</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">user-profile-service-147</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="148">
-            <data key="key0">jwt-token-verifier-148</data>
+            <data key="key0">html-escaper-148</data>
             <data key="key1">Sanitiser</data>
         </node>
         <node id="149">
-            <data key="key0">data-masking-service-149</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">scheduled-job-trigger-149</data>
+            <data key="key1">Source</data>
         </node>
         <node id="150">
-            <data key="key0">permission-checker-150</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">data-transfer-object-150</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="151">
-            <data key="key0">rbac-authorizer-151</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">data-transfer-object-151</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="152">
-            <data key="key0">csrf-token-validator-152</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">authentication-service-152</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="153">
-            <data key="key0">type-caster-153</data>
+            <data key="key0">data-masking-service-153</data>
             <data key="key1">Sanitiser</data>
         </node>
         <node id="154">
-            <data key="key0">sql-injection-filter-154</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">payment-processing-worker-154</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="155">
-            <data key="key0">sql-param-binder-155</data>
+            <data key="key0">regex-filter-155</data>
             <data key="key1">Sanitiser</data>
         </node>
         <node id="156">
-            <data key="key0">public-api-endpoint-156</data>
-            <data key="key1">Source</data>
+            <data key="key0">shared-logging-service-156</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="157">
-            <data key="key0">filesystem-writer-157</data>
-            <data key="key1">Sink</data>
+            <data key="key0">user-controller-157</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="158">
-            <data key="key0">filesystem-archiver-158</data>
-            <data key="key1">Sink</data>
+            <data key="key0">authentication-service-158</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="159">
-            <data key="key0">input-validator-159</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">shared-logging-service-159</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="160">
-            <data key="key0">billing-system-api-160</data>
-            <data key="key1">Sink</data>
+            <data key="key0">user-login-form-160</data>
+            <data key="key1">Source</data>
         </node>
         <node id="161">
-            <data key="key0">api-gateway-161</data>
-            <data key="key1">Source</data>
+            <data key="key0">payment-processing-worker-161</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="162">
-            <data key="key0">request-throttler-162</data>
-            <data key="key1">Sanitiser</data>
-        </node>
-        <node id="163">
-            <data key="key0">input-validator-163</data>
-            <data key="key1">Sanitiser</data>
-        </node>
-        <node id="164">
-            <data key="key0">sql-param-binder-164</data>
-            <data key="key1">Sanitiser</data>
-        </node>
-        <node id="165">
-            <data key="key0">system-command-shell-165</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="166">
-            <data key="key0">html-template-engine-166</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="167">
-            <data key="key0">request-throttler-167</data>
-            <data key="key1">Sanitiser</data>
-        </node>
-        <node id="168">
-            <data key="key0">public-api-endpoint-168</data>
+            <data key="key0">mobile-client-request-162</data>
             <data key="key1">Source</data>
         </node>
+        <node id="163">
+            <data key="key0">inventory-management-service-163</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="164">
+            <data key="key0">cache-manager-164</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="165">
+            <data key="key0">inventory-management-service-165</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="166">
+            <data key="key0">event-handler-166</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="167">
+            <data key="key0">order-processor-167</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="168">
+            <data key="key0">data-transfer-object-168</data>
+            <data key="key1">Internal</data>
+        </node>
         <node id="169">
-            <data key="key0">reflection-api-service-169</data>
-            <data key="key1">Sink</data>
+            <data key="key0">json-serializer-169</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="170">
-            <data key="key0">request-throttler-170</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">business-logic-facade-170</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="171">
-            <data key="key0">request-throttler-171</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">service-registry-171</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="172">
-            <data key="key0">db-query-executor-172</data>
-            <data key="key1">Sink</data>
+            <data key="key0">email-notification-dispatcher-172</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="173">
-            <data key="key0">event-handler-173</data>
+            <data key="key0">authentication-service-173</data>
             <data key="key1">Internal</data>
         </node>
         <node id="174">
-            <data key="key0">filesystem-archiver-174</data>
-            <data key="key1">Sink</data>
+            <data key="key0">json-schema-validator-174</data>
+            <data key="key1">Sanitiser</data>
         </node>
         <node id="175">
-            <data key="key0">output-encoder-175</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">json-serializer-175</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="176">
-            <data key="key0">smtp-email-sender-176</data>
-            <data key="key1">Sink</data>
+            <data key="key0">user-controller-176</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="177">
-            <data key="key0">billing-system-api-177</data>
-            <data key="key1">Sink</data>
+            <data key="key0">email-notification-dispatcher-177</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="178">
-            <data key="key0">regex-filter-178</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">event-broker-178</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="179">
-            <data key="key0">transaction-outbox-179</data>
-            <data key="key1">Sink</data>
+            <data key="key0">user-controller-179</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="180">
-            <data key="key0">html-template-engine-180</data>
-            <data key="key1">Sink</data>
+            <data key="key0">payment-processing-worker-180</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="181">
-            <data key="key0">filesystem-writer-181</data>
-            <data key="key1">Sink</data>
+            <data key="key0">auth-service-181</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="182">
-            <data key="key0">oauth-scope-checker-182</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">data-access-object-182</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="183">
-            <data key="key0">push-notification-service-183</data>
-            <data key="key1">Sink</data>
+            <data key="key0">user-profile-service-183</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="184">
-            <data key="key0">url-redirect-validator-184</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">api-gateway-router-184</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="185">
-            <data key="key0">service-registry-185</data>
+            <data key="key0">auth-service-185</data>
             <data key="key1">Internal</data>
         </node>
         <node id="186">
-            <data key="key0">payment-gateway-executor-186</data>
-            <data key="key1">Sink</data>
+            <data key="key0">payment-processing-worker-186</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="187">
-            <data key="key0">file-logger-187</data>
-            <data key="key1">Sink</data>
+            <data key="key0">websocket-listener-187</data>
+            <data key="key1">Source</data>
         </node>
         <node id="188">
-            <data key="key0">smtp-email-sender-188</data>
-            <data key="key1">Sink</data>
+            <data key="key0">user-profile-service-188</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="189">
-            <data key="key0">payment-gateway-executor-189</data>
-            <data key="key1">Sink</data>
+            <data key="key0">email-notification-dispatcher-189</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="190">
-            <data key="key0">reflection-api-service-190</data>
-            <data key="key1">Sink</data>
+            <data key="key0">inventory-management-service-190</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="191">
-            <data key="key0">user-data-store-191</data>
-            <data key="key1">Sink</data>
+            <data key="key0">shared-logging-service-191</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="192">
-            <data key="key0">user-session-manager-192</data>
-            <data key="key1">Sink</data>
+            <data key="key0">message-queue-consumer-192</data>
+            <data key="key1">Source</data>
         </node>
         <node id="193">
-            <data key="key0">elasticsearch-indexer-193</data>
-            <data key="key1">Sink</data>
+            <data key="key0">data-access-object-193</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="194">
-            <data key="key0">data-masking-service-194</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">event-broker-194</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="195">
-            <data key="key0">html-template-engine-195</data>
+            <data key="key0">audit-log-writer-195</data>
             <data key="key1">Sink</data>
         </node>
         <node id="196">
-            <data key="key0">oauth-scope-checker-196</data>
+            <data key="key0">output-encoder-196</data>
             <data key="key1">Sanitiser</data>
         </node>
         <node id="197">
-            <data key="key0">input-validator-197</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">api-gateway-router-197</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="198">
-            <data key="key0">system-command-shell-198</data>
-            <data key="key1">Sink</data>
+            <data key="key0">inventory-management-service-198</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="199">
-            <data key="key0">filesystem-archiver-199</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="200">
-            <data key="key0">html-template-engine-200</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="201">
-            <data key="key0">config-file-loader-201</data>
+            <data key="key0">env-variable-reader-199</data>
             <data key="key1">Source</data>
         </node>
+        <node id="200">
+            <data key="key0">env-variable-reader-200</data>
+            <data key="key1">Source</data>
+        </node>
+        <node id="201">
+            <data key="key0">business-logic-facade-201</data>
+            <data key="key1">Internal</data>
+        </node>
         <node id="202">
-            <data key="key0">permission-checker-202</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">api-gateway-router-202</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="203">
-            <data key="key0">filesystem-writer-203</data>
-            <data key="key1">Sink</data>
+            <data key="key0">event-broker-203</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="204">
-            <data key="key0">websocket-listener-204</data>
+            <data key="key0">scheduled-job-trigger-204</data>
             <data key="key1">Source</data>
         </node>
         <node id="205">
-            <data key="key0">reflection-api-service-205</data>
-            <data key="key1">Sink</data>
+            <data key="key0">authentication-service-205</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="206">
-            <data key="key0">billing-system-api-206</data>
-            <data key="key1">Sink</data>
+            <data key="key0">sql-param-binder-206</data>
+            <data key="key1">Sanitiser</data>
         </node>
         <node id="207">
-            <data key="key0">system-command-shell-207</data>
+            <data key="key0">file-logger-207</data>
             <data key="key1">Sink</data>
         </node>
         <node id="208">
-            <data key="key0">filesystem-archiver-208</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="209">
-            <data key="key0">filesystem-archiver-209</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="210">
-            <data key="key0">filesystem-archiver-210</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="211">
-            <data key="key0">payment-gateway-executor-211</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="212">
-            <data key="key0">transaction-outbox-212</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="213">
-            <data key="key0">transaction-outbox-213</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="214">
-            <data key="key0">user-session-manager-214</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="215">
-            <data key="key0">external-api-client-215</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="216">
-            <data key="key0">http-response-writer-216</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="217">
-            <data key="key0">transaction-outbox-217</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="218">
-            <data key="key0">data-warehouse-etl-218</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="219">
-            <data key="key0">user-session-manager-219</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="220">
-            <data key="key0">payment-gateway-executor-220</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="221">
-            <data key="key0">user-session-manager-221</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="222">
-            <data key="key0">public-api-endpoint-222</data>
+            <data key="key0">message-queue-consumer-208</data>
             <data key="key1">Source</data>
         </node>
-        <node id="223">
-            <data key="key0">data-warehouse-etl-223</data>
-            <data key="key1">Sink</data>
+        <node id="209">
+            <data key="key0">user-controller-209</data>
+            <data key="key1">Internal</data>
         </node>
-        <node id="224">
-            <data key="key0">transaction-outbox-224</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="225">
-            <data key="key0">request-throttler-225</data>
+        <node id="210">
+            <data key="key0">url-redirect-validator-210</data>
             <data key="key1">Sanitiser</data>
         </node>
+        <node id="211">
+            <data key="key0">user-controller-211</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="212">
+            <data key="key0">email-notification-dispatcher-212</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="213">
+            <data key="key0">business-logic-facade-213</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="214">
+            <data key="key0">user-controller-214</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="215">
+            <data key="key0">product-repository-215</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="216">
+            <data key="key0">cli-tool-input-216</data>
+            <data key="key1">Source</data>
+        </node>
+        <node id="217">
+            <data key="key0">event-handler-217</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="218">
+            <data key="key0">oauth-scope-checker-218</data>
+            <data key="key1">Sanitiser</data>
+        </node>
+        <node id="219">
+            <data key="key0">oauth-callback-handler-219</data>
+            <data key="key1">Source</data>
+        </node>
+        <node id="220">
+            <data key="key0">cache-manager-220</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="221">
+            <data key="key0">json-serializer-221</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="222">
+            <data key="key0">authentication-service-222</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="223">
+            <data key="key0">user-profile-service-223</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="224">
+            <data key="key0">shared-logging-service-224</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="225">
+            <data key="key0">event-handler-225</data>
+            <data key="key1">Internal</data>
+        </node>
         <node id="226">
-            <data key="key0">push-notification-service-226</data>
-            <data key="key1">Sink</data>
+            <data key="key0">rbac-authorizer-226</data>
+            <data key="key1">Sanitiser</data>
         </node>
         <node id="227">
-            <data key="key0">url-redirect-validator-227</data>
+            <data key="key0">regex-filter-227</data>
             <data key="key1">Sanitiser</data>
         </node>
         <node id="228">
-            <data key="key0">jwt-token-verifier-228</data>
-            <data key="key1">Sanitiser</data>
-        </node>
-        <node id="229">
-            <data key="key0">html-template-engine-229</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="230">
-            <data key="key0">payment-gateway-executor-230</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="231">
-            <data key="key0">payment-gateway-executor-231</data>
-            <data key="key1">Sink</data>
-        </node>
-        <node id="232">
-            <data key="key0">email-notification-dispatcher-232</data>
+            <data key="key0">payment-processing-worker-228</data>
             <data key="key1">Internal</data>
         </node>
-        <node id="233">
-            <data key="key0">rbac-authorizer-233</data>
+        <node id="229">
+            <data key="key0">input-validator-229</data>
             <data key="key1">Sanitiser</data>
+        </node>
+        <node id="230">
+            <data key="key0">event-broker-230</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="231">
+            <data key="key0">email-notification-dispatcher-231</data>
+            <data key="key1">Internal</data>
+        </node>
+        <node id="232">
+            <data key="key0">system-command-shell-232</data>
+            <data key="key1">Sink</data>
+        </node>
+        <node id="233">
+            <data key="key0">data-warehouse-etl-233</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="234">
-            <data key="key0">rbac-authorizer-234</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">html-template-engine-234</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="235">
-            <data key="key0">html-escaper-235</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">email-notification-dispatcher-235</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="236">
-            <data key="key0">system-command-shell-236</data>
-            <data key="key1">Sink</data>
+            <data key="key0">jwt-token-verifier-236</data>
+            <data key="key1">Sanitiser</data>
         </node>
         <node id="237">
-            <data key="key0">audit-log-writer-237</data>
-            <data key="key1">Sink</data>
+            <data key="key0">payment-processing-worker-237</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="238">
-            <data key="key0">regex-filter-238</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">event-broker-238</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="239">
-            <data key="key0">html-escaper-239</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">env-variable-reader-239</data>
+            <data key="key1">Source</data>
         </node>
         <node id="240">
-            <data key="key0">csrf-token-validator-240</data>
-            <data key="key1">Sanitiser</data>
+            <data key="key0">db-query-executor-240</data>
+            <data key="key1">Sink</data>
         </node>
         <node id="241">
             <data key="key0">http-response-writer-241</data>
             <data key="key1">Sink</data>
         </node>
         <node id="242">
-            <data key="key0">filesystem-archiver-242</data>
-            <data key="key1">Sink</data>
+            <data key="key0">data-transfer-object-242</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="243">
-            <data key="key0">metrics-dashboard-updater-243</data>
-            <data key="key1">Sink</data>
+            <data key="key0">product-repository-243</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="244">
-            <data key="key0">filesystem-writer-244</data>
-            <data key="key1">Sink</data>
+            <data key="key0">secrets-vault-validator-244</data>
+            <data key="key1">Sanitiser</data>
         </node>
         <node id="245">
-            <data key="key0">metrics-dashboard-updater-245</data>
-            <data key="key1">Sink</data>
+            <data key="key0">auth-service-245</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="246">
-            <data key="key0">html-template-engine-246</data>
-            <data key="key1">Sink</data>
+            <data key="key0">file-upload-handler-246</data>
+            <data key="key1">Source</data>
         </node>
         <node id="247">
-            <data key="key0">system-command-shell-247</data>
-            <data key="key1">Sink</data>
+            <data key="key0">product-repository-247</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="248">
-            <data key="key0">file-logger-248</data>
-            <data key="key1">Sink</data>
+            <data key="key0">cache-manager-248</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="249">
-            <data key="key0">audit-log-writer-249</data>
-            <data key="key1">Sink</data>
+            <data key="key0">authentication-service-249</data>
+            <data key="key1">Internal</data>
         </node>
         <node id="250">
-            <data key="key0">file-logger-250</data>
-            <data key="key1">Sink</data>
+            <data key="key0">data-access-object-250</data>
+            <data key="key1">Internal</data>
         </node>
         <edge source="0" target="71"/>
         <edge source="0" target="181"/>
