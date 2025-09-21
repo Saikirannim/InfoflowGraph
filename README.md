@@ -12,9 +12,11 @@ This project addresses the critical challenge of detecting information flow vuln
 
 ## Key Features
 
-**Vulnerability Detection**: Identifies unsafe information flow paths from sources to sinks  
-**Graph Visualisation**: Interactive visual representation of system components and data flows  
-**Performance**: Processes complex graphs with 500+ nodes in under 4 seconds  
+**Vulnerability Detection**: Identifies unsafe information flow paths from sources to sinks
+**Interactive Web Dashboard**: Real-time graph visualization with filtering and path exploration
+**Multi-View Analysis**: Dashboard overview, full graph view, unsafe path explorer, and safe path analysis
+**Performance**: Processes complex graphs with 500+ nodes in under 4 seconds
+**Cypher Query Integration**: Live query generation and visualization for custom analysis  
 
 
 ## Core Concepts
@@ -22,7 +24,7 @@ This project addresses the critical challenge of detecting information flow vuln
 The system models information flows using three key component types:
 
 - **(BLUE) Sources**: Entry points where untrusted data enters the system (user inputs, external APIs)
-- **(GREEN) Sinks**: Exit points where sensitive data could be exposed (databases, public APIs, logs)
+- **(ORANGE) Sinks**: Exit points where sensitive data could be exposed (databases, public APIs, logs)
 - **(GRAY) Sanitisers**: Components that validate/transform data to remove security risks
 
 **Taint Analysis Principle**: Information flow is considered **unsafe** if data can travel from a Source to a Sink without passing through any Sanitiser nodes.
@@ -31,92 +33,116 @@ The system models information flows using three key component types:
 
 *Diagram of Core Concept*
 
-## Visualisation Examples
+## Test Graphs and Analysis Examples
 
-### 1. System Overview
-**Graph:** `g.10.5.graphml` (AllSafe) - 1 Source, 2 Sinks, 7 Sanitizers  
-**Query:**
+### 1. AllSafe Graph Test
+**Graph:** `allsafe_test.graphml` - Secure system with all paths protected
+**Core Query:**
 ```cypher
-MATCH (n) 
-RETURN n
+MATCH (source) WHERE coalesce(source.id, toString(id(source))) = $sourceId
+MATCH (sink:Sink)
+CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path
+WHERE ANY(n IN nodes(path) WHERE n:Sanitiser)
+RETURN count(path) AS safe
 ```
 
 ![System Overview](images/allSafe.png)
 
-*Complete graph showing all components with Sources (blue), Sinks (green), and Sanitisers (gray)*
+*All information flows pass through sanitiser nodes, resulting in 100% safe paths*
 
 ---
 
-### 2. Critical Vulnerability Demo
-**Graph:** `g.10.0.graphml` (UnSafe) - 3 Sources, 5 Sinks, 0 Sanitisers  
-**Query:**
+### 2. Unsafe Graph Test
+**Graph:** `Unsafe_test.graphml` - Vulnerable system with no sanitisers
+**Core Query:**
 ```cypher
-MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
-RETURN path
+MATCH (source) WHERE coalesce(source.id, toString(id(source))) = $sourceId
+MATCH (sink:Sink)
+CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path
+WHERE NONE(n IN nodes(path) WHERE n:Sanitiser)
+RETURN count(path) AS unsafe
 ```
 
 ![Critical Vulnerabilities](images/UnSafe.png)
 
-*100% unsafe paths (9/9) - every information flow represents a potential security vulnerability with no protection*
+*100% unsafe paths - every information flow represents a potential security vulnerability with no protection*
 
 ---
 
-### 3. Secure System Demo
-**Graph:** `g.10.5.graphml` (AllSafe) - All paths protected by sanitisers  
-**Query:**
+### 3. Path Length Distribution Analysis
+**Graph:** `modeled_jung.graphml` - 422 Nodes, 957 Edges, 50 Sources, 60 Sinks, 35 Sanitisers
+**Query for analyzing vulnerability distribution:**
 ```cypher
-MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
-WHERE ANY(node IN nodes(path) WHERE node:Sanitiser)
-RETURN path
+MATCH (source:Source), (sink:Sink)
+CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path
+WHERE NONE(n IN nodes(path) WHERE n:Sanitiser)
+WITH length(path) AS pathLength
+RETURN pathLength, count(*) AS count
+ORDER BY pathLength
 ```
 
-![Secure System](images/allSafe3.png)
+![Secure System](images/pathlength.png)
 
-*100% safe paths (12/12) - every information flow passes through sanitiser nodes for proper security validation*
+*Path length analysis helps prioritize vulnerabilities - shorter paths are typically higher risk*
 
 ---
 
-### 4. Real-World Complexity
-**Graph:** `flamingo.graphml` - 56 Sources, 84 Sinks, 100 Sanitizers  
+### 4. Performance Test - Large Scale Analysis
+**Graph:** `modeled_colt.graphml` - Real-world complexity test
+**Performance Requirement:** Complete analysis under 4 seconds
 **Query:**
 ```cypher
-MATCH path = (source:Source)-[:RELATED*1..3]->(sink:Sink) 
-WHERE NONE(node IN nodes(path) WHERE node:Sanitiser)
-RETURN path
-LIMIT 10
+MATCH (source:Source), (sink:Sink)
+CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 6) YIELD path
+WITH path,
+CASE WHEN NONE(n IN nodes(path) WHERE n:Sanitiser) THEN 'unsafe' ELSE 'safe' END AS pathType,
+length(path) AS pathLength
+RETURN pathType, pathLength, count(*) AS pathCount
 ```
 
-![Real-World Analysis](images/flamingo.png)
+![Real-World Analysis](images/colt.png)
 
-*Flamingo graph showing 79 unsafe paths vs 7,035 safe paths (99% secure) in a complex 251-node system*
+*Large-scale graph analysis demonstrating system scalability and performance under real-world conditions*
 
 ---
 
-### 5. Critical Path Detection
-**Query for short unsafe paths (high priority vulnerabilities):**
+### 5. Advanced Filtering Queries
+**Graph:** `modeled_colt.graphml`
+**Source-specific vulnerability analysis:**
 ```cypher
-MATCH path = (source:Source)-[:RELATED*1..3]->(sink:Sink) 
-WHERE NONE(node IN nodes(path) WHERE node:Sanitiser)
+MATCH (source) WHERE coalesce(source.id, toString(id(source))) = $sourceId
+MATCH (sink:Sink)
+CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path
+WHERE NONE(n IN nodes(path) WHERE n:Sanitiser)
 RETURN path, length(path) as pathLength
 ORDER BY pathLength
 ```
 
-![Critical Paths](images/flamingo5.png)
+![Critical Paths](images/colt5.png)
 
-*Short paths (≤3 hops) represent the highest risk vulnerabilities requiring immediate attention*
+*Source-specific analysis enables targeted security assessments and focused remediation efforts*
 
 ## Test Results & Security Analysis
 
-| Graph | Nodes | Total Paths | Safe Paths | Unsafe Paths | Critical Paths |
-|-------|-------|-------------|------------|--------------|----------------|
-| **AllSafe** (g.10.5) | 10 | 12 | 12 | **0** | **0** |
-| **Flamingo** | 251 | 7,114 | 7,035 | **79** | **79 (100%)** |
-| **Colt** | 520 | 204,783 | 203,357 | **1,426** | **1,249 (88%)** |
-| **UnSafe** (g.10.0) | 10 | 9 | **0** | **9** | **9 (100%)** |
+| Test Graph | File | Purpose | Expected Result | Performance |
+|------------|------|---------|-----------------|-------------|
+| **AllSafe** | `allsafe_test.graphml` | Secure system validation | 100% safe paths | ✅ Sub-second |
+| **Unsafe** | `Unsafe_test.graphml` | Vulnerability detection | 100% unsafe paths | ✅ Sub-second |
+| **Performance** | `modeled_colt.graphml` | Large-scale analysis | Analysis under 4s | ✅ Meets requirement |
+
+
+**Available Test Graphs:**
+- `allsafe_test.graphml` - Fully secure test system
+- `Unsafe_test.graphml` - Completely vulnerable test system
+- `modeled_colt.graphml` - Large-scale performance test
+- `colt.graphml` - Real-world complexity analysis
+- `flamingo.graphml` - Advanced path distribution testing
+- `query_test.graphml` - Query validation scenarios
+- `hospital.graphml` - Healthcare domain example
+- `guava.graphml` - Google Guava library graph topology modelled into software system
+- `javax.graphml` - Java standard library analysis graph topology modelled into software system
 
 ### Key Insights from results from test cases
-
-**Unsafe Path Priority**: 88% of vulnerabilities in the Colt graph are critical (≤3 hops)
 
 **Scale Performance**: Successfully analysed graphs ranging from 10 to 520 nodes with response times under 4 seconds
 
@@ -124,12 +150,20 @@ ORDER BY pathLength
 
 ## Technology Stack
 
+**Backend:**
 - **Database**: Neo4j 5.x with APOC plugins
 - **Language**: Java 17 with Neo4j Java Driver 5.28.4
+- **Web Server**: Javalin 6.x
 - **Query Language**: Cypher
 - **Testing**: JUnit 5
 - **Build Tool**: Maven
 - **Data Format**: GraphML import/export
+
+**Frontend:**
+- **Visualization**: D3.js force-directed graphs
+- **UI Framework**: Vanilla JavaScript with modular design
+- **Styling**: CSS Grid with responsive design
+- **Charts**: Chart.js for dashboard analytics
 
 ## Getting Started
 
@@ -137,6 +171,7 @@ ORDER BY pathLength
 - Java 17+
 - Neo4j Database (Community or Enterprise)
 - Maven 3.6+
+- Modern web browser
 
 ### Installation
 
@@ -165,6 +200,18 @@ private static final String USERNAME = "neo4j";
 private static final String PASSWORD = "northwind1";
 ```
 
+5. **Start the web application**
+```bash
+# Run the main application
+mvn exec:java -Dexec.mainClass="nz.ac.vuw.ecs.graphflow.WebServer"
+
+# Or run specific test with web interface
+mvn test -Dtest=Graph3Test  # Starts server and loads Flamingo graph
+```
+
+6. **Access the web interface**
+   Open your browser and navigate to `http://localhost:7070`
+
 ### Running Tests
 
 Execute test suites to see the system in action:
@@ -174,17 +221,29 @@ Execute test suites to see the system in action:
 mvn test
 
 # Run specific test scenarios
-mvn test -Dtest=AllSafeGraphTest
-mvn test -Dtest=UnSafeGraphTest
-mvn test -Dtest=Graph2Test  # Colt graph
-mvn test -Dtest=Graph3Test  # Flamingo graph
+mvn test -Dtest=AllSafeGraphTest      # Test secure system validation
+mvn test -Dtest=UnsafeGraphTest       # Test vulnerability detection
+mvn test -Dtest=PerformanceTest       # Test large-scale performance (Colt graph)
+mvn test -Dtest=CypherQueryTest       # Test query validation
+mvn test -Dtest=GraphManagerTest      # Test graph import/export functionality
 ```
 
-### Interactive Analysis
+### Web Interface Features
 
-1. **Start Neo4j Browser**: Navigate to `http://localhost:7474`
-2. **Run a test case** to populate the database
-3. **Execute queries** from the examples above
+The application provides four main views accessible at `http://localhost:7070`:
+
+1. **Dashboard View**: Overview with analytics charts and vulnerability metrics
+2. **Full Graph View**: Complete system visualization with all nodes and relationships
+3. **Unsafe Path Explorer**: Interactive path-by-path analysis of vulnerabilities
+4. **Safe Path Explorer**: Analysis of properly sanitized information flows
+
+**Interactive Features:**
+- **Dynamic Filtering**: Filter paths by length, source, sink, or specific nodes
+- **Real-time Cypher Queries**: View and modify the underlying database queries
+- **Path Navigation**: Step through individual paths with detailed node information
+
+
+
 
 
 ## Project Structure
@@ -195,100 +254,103 @@ InfoFlowGraph/
 │   ├── main/java/nz/ac/vuw/ecs/graphflow/
 │   │   ├── connection/          # Database connection utilities
 │   │   ├── io/                  # GraphML import/export
-│   │   └── model/               # Core data models
+│   │   ├── model/               # Core data models
+│   │   └── Main.java            # Web server and application entry point
 │   └── test/java/nz/ac/vuw/ecs/graphflow/test/
 │       ├── AllSafeGraphTest.java    # Secure system test
 │       ├── UnSafeGraphTest.java     # Vulnerable system test
 │       ├── Graph2Test.java          # Colt graph analysis
 │       └── Graph3Test.java          # Flamingo graph analysis
 ├── src/test/resources/          # GraphML test data files
+├── frontend/                    # Web application frontend
+│   ├── index.html              # Main application page
+│   ├── css/                    # Stylesheets and responsive design
+│   │   ├── styles.css          # Core application styles
+│   │   ├── dashboard.css       # Dashboard-specific styles
+│   │   └── components.css      # UI component styles
+│   └── js/                     # JavaScript modules
+│       ├── main.js             # Application initialization
+│       ├── navigation.js       # Tab and view management
+│       ├── dashboard.js        # Analytics and charts
+│       ├── visualization.js    # D3.js graph rendering
+│       ├── safeVisualization.js # Safe path visualization
+│       ├── pagination.js       # Path navigation controls
+│       └── api.js             # Backend communication
 ├── images/                      # README screenshots
 ├── pom.xml                      # Maven configuration
 └── README.md
 ```
 
-## Core Queries
+## Core Cypher Queries Used
 
-### Node Classification (Setup)
+### Path Analysis (from test suite)
 ```cypher
-// Mark entry nodes as Sources
-MATCH (n) 
-WHERE NOT ()-[]->(n) 
-SET n:Source, 
-    n.displayName = 'SOURCE', 
-    n.nodeType = 'SOURCE', 
-    n.color = '#ff4444' 
-RETURN count(n) AS sourceCount
-
-// Mark exit nodes as Sinks
-MATCH (n) 
-WHERE NOT (n)-[]->() 
-SET n:Sink, 
-    n.displayName = 'SINK', 
-    n.nodeType = 'SINK', 
-    n.color = '#4444ff' 
-RETURN count(n) AS sinkCount
-
-// Mark random internal nodes as Sanitizers
-MATCH (n) 
-WHERE NOT n:Source AND NOT n:Sink 
-WITH n, rand() AS r 
-ORDER BY r 
-LIMIT 100 
-SET n:Sanitiser, 
-    n.displayName = 'SANITISER', 
-    n.nodeType = 'SANITISER', 
-    n.color = '#44ff44' 
-RETURN count(n) AS sanitiserCount
+// Main unsafe path detection query
+MATCH (source) WHERE coalesce(source.id, toString(id(source))) = $sourceId
+MATCH (sink:Sink)
+CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path
+WHERE NONE(n IN nodes(path) WHERE n:Sanitiser)
+RETURN count(path) AS unsafe
 ```
 
-### Basic Vulnerability Detection
 ```cypher
-// Count all information flow paths
-MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
-RETURN count(*) AS pathCount
-
-// Count unsafe paths (no sanitization)
-MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
-WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) 
-RETURN count(*) AS pathCount
-
-// Count safe paths (through sanitizers)
-MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
-WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) 
-RETURN count(*) AS pathCount
+// Main safe path detection query
+MATCH (source) WHERE coalesce(source.id, toString(id(source))) = $sourceId
+MATCH (sink:Sink)
+CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path
+WHERE ANY(n IN nodes(path) WHERE n:Sanitiser)
+RETURN count(path) AS safe
 ```
 
-### On-Demand Path Analysis
+### Advanced Analysis Queries
 ```cypher
-// Process all paths individually
-MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
-RETURN path
-
-// Process unsafe paths with length analysis
-MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
-WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) 
-RETURN path, length(path) as pathLength
-
-// Process safe paths for verification
-MATCH path = (source:Source)-[:RELATED*]->(sink:Sink) 
-WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) 
-RETURN path
-```
-
-### Short Unsafe Path Detection
-```cypher
-// Find short unsafe paths
-MATCH path = (source:Source)-[:RELATED*1..3]->(sink:Sink) 
-WHERE NONE(node IN nodes(path) WHERE node:Sanitiser)
-RETURN path, length(path) as pathLength
+// Path length distribution analysis
+MATCH (source:Source), (sink:Sink)
+CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path
+WHERE NONE(n IN nodes(path) WHERE n:Sanitiser)
+WITH length(path) AS pathLength
+RETURN pathLength, count(*) AS count
 ORDER BY pathLength
+```
+
+```cypher
+// Comprehensive path analysis with type classification
+MATCH (source:Source), (sink:Sink)
+CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 6) YIELD path
+WITH path,
+CASE WHEN NONE(n IN nodes(path) WHERE n:Sanitiser) THEN 'unsafe' ELSE 'safe' END AS pathType,
+length(path) AS pathLength
+RETURN pathType, pathLength, count(*) AS pathCount
+```
+
+### Web Interface Queries (Dynamic Generation)
+```cypher
+// Generated query with filters (from main.js)
+MATCH (source:Source), (sink:Sink)
+WHERE coalesce(source.id, toString(id(source))) = 'sourceId'
+AND coalesce(sink.id, toString(id(sink))) = 'sinkId'
+CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 6) YIELD path
+WHERE NONE(node IN nodes(path) WHERE node:Sanitiser)
+AND length(path) = 3
+AND ANY(node IN nodes(path) WHERE coalesce(node.id, toString(id(node))) = 'nodeId')
+RETURN path
+```
+
+### Node Setup and Classification
+```cypher
+// Basic node statistics
+MATCH (n) RETURN
+  count(CASE WHEN n:Source THEN 1 END) AS sources,
+  count(CASE WHEN n:Sink THEN 1 END) AS sinks,
+  count(CASE WHEN n:Sanitiser THEN 1 END) AS sanitisers,
+  count(n) AS total
 ```
 
 ## Future Enhancements
 
-**Planned Features**:
-- Web-based interactive dashboard with D3.js visualization
+- Export functionality for graphs and reports
+- Performance optimization for larger graphs (1000+ nodes)
+- Integration with static analysis tools
 
 
 ## Acknowledgments
