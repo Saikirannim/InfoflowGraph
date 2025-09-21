@@ -667,9 +667,11 @@
 
 /* Query Display Styles in Side Menu */
 .query-section {
-    margin-top: 25px;
+    margin-top: 20px;
+    margin-bottom: 30px; /* Add space before filter fields */
     border-top: 1px solid var(--border-color);
-    padding-top: 20px;
+    border-bottom: 1px solid var(--border-color);
+    padding: 20px 0; /* Vertical padding only */
 }
 
 .query-section h4 {
