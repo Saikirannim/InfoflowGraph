@@ -20,8 +20,7 @@ const API = {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    graphType: 'file',
-                    graphSize: filename
+                    filename: filename
                 })
             });
 

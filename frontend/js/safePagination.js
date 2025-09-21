@@ -110,6 +110,11 @@ const SafePagination = {
 
         this.populateFilterDropdowns(firstPage);
 
+        // Update query display now that we have the data
+        if (typeof updateSafePathsQuery === 'function') {
+            updateSafePathsQuery();
+        }
+
         if (AppState.totalSafePaths > AppState.pageSize) {
             this.loadSafePathsPage(1); // Preload next page
         }
@@ -257,6 +262,12 @@ const SafePagination = {
      */
     async applyFilters() {
         try {
+            // Only attempt to apply filters if we have safe paths available
+            if (AppState.totalSafePaths === 0) {
+                console.log('No safe paths available to filter');
+                return;
+            }
+
             const filters = this.getCurrentFilters();
 
             // Clear cache when applying new filters
@@ -281,30 +292,76 @@ const SafePagination = {
                 SafeVisualization.renderPath(0);
                 this.updatePathCounter();
                 this.updateNavigationButtons();
+
+                // Update query display now that we have the data
+                if (typeof updateSafePathsQuery === 'function') {
+                    updateSafePathsQuery();
+                }
             } else {
                 this.showNoResultsMessage();
             }
         } catch (error) {
             console.error('Error applying safe path filters:', error);
+            // Don't show error to user for no graph loaded case
         }
     },
 
     /**
      * Clear all filters
      */
-    clearFilters() {
-        const safePathLengthSelect = document.getElementById('safe-path-length-select');
-        const safeSourceNodeSelect = document.getElementById('safe-source-node');
-        const safeSinkNodeSelect = document.getElementById('safe-sink-node');
-        const safeContainNodeInput = document.getElementById('safe-contain-node');
+    async clearFilters() {
+        try {
+            // Reset filter form
+            const safePathLengthSelect = document.getElementById('safe-path-length-select');
+            const safeSourceNodeSelect = document.getElementById('safe-source-node');
+            const safeSinkNodeSelect = document.getElementById('safe-sink-node');
+            const safeContainNodeInput = document.getElementById('safe-contain-node');
 
-        if (safePathLengthSelect) safePathLengthSelect.value = '';
-        if (safeSourceNodeSelect) safeSourceNodeSelect.value = '';
-        if (safeSinkNodeSelect) safeSinkNodeSelect.value = '';
-        if (safeContainNodeInput) safeContainNodeInput.value = '';
+            if (safePathLengthSelect) safePathLengthSelect.value = '';
+            if (safeSourceNodeSelect) safeSourceNodeSelect.value = '';
+            if (safeSinkNodeSelect) safeSinkNodeSelect.value = '';
+            if (safeContainNodeInput) safeContainNodeInput.value = '';
 
-        // Reapply filters (which will be empty, showing all safe paths)
-        this.applyFilters();
+            // Reset pagination state
+            AppState.currentSafePage = 0;
+            AppState.currentSafePathIndex = 0;
+            AppState.safePathCache.clear(); // Clear cache to force fresh data
+
+            // Only attempt to reload data if we have safe paths available
+            if (AppState.totalSafePaths > 0) {
+                // Reload first page without filters
+                const unfiltered = await this.loadSafePathsPage(0, {});
+
+                if (unfiltered && unfiltered.paths && unfiltered.paths.length > 0) {
+                    // Hide any existing no results message
+                    this.hideNoResultsMessage();
+
+                    AppState.allSafePaths = unfiltered.paths;
+                    AppState.totalSafePaths = unfiltered.totalCount || unfiltered.paths.length;
+                    AppState.totalSafePathsOnPage = AppState.allSafePaths.length;
+
+                    // Re-initialize visualization
+                    SafeVisualization.renderPath(0);
+                    this.updatePathCounter();
+                    this.updateNavigationButtons();
+
+                    // Update query display now that we have the data
+                    if (typeof updateSafePathsQuery === 'function') {
+                        updateSafePathsQuery();
+                    }
+                }
+            } else {
+                // No safe paths available - just clear the filters without trying to load data
+                AppState.allSafePaths = [];
+                AppState.totalSafePathsOnPage = 0;
+                this.updatePathCounter();
+                this.updateNavigationButtons();
+            }
+
+        } catch (error) {
+            console.error('Error clearing safe path filters:', error);
+            // Don't show error to user for no graph loaded case
+        }
     },
 
     /**
@@ -343,14 +400,21 @@ const SafePagination = {
      * Make path number editable for jump-to functionality
      */
     makePathNumberEditable(element) {
-        const currentNumber = parseInt(element.textContent);
+        const currentValue = element.dataset.pathNumber || element.textContent;
+        const currentNumber = parseInt(currentValue);
         const input = document.createElement('input');
         input.type = 'number';
         input.value = currentNumber;
         input.min = 1;
         input.max = AppState.totalSafePaths;
-        input.style.width = '80px';
-        input.style.textAlign = 'center';
+        input.style.cssText = `
+            width: ${Math.max(60, currentValue.length * 12)}px;
+            padding: 2px 4px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: inherit;
+        `;
 
         const finishEdit = async () => {
             const newNumber = parseInt(input.value);

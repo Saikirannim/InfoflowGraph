@@ -172,12 +172,6 @@
 }
 
 /* Special Chart Styling */
-.chart-legend {
-    display: flex;
-    justify-content: center;
-    margin-top: 15px;
-    gap: 20px;
-}
 
 .legend-item {
     display: flex;
@@ -229,17 +223,3 @@
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
 }
 
-/* Vulnerability Text Styling */
-.vulnerability-text {
-    padding: 12px;
-    font-size: 1.1em;
-    font-weight: bold;
-    line-height: 1.5;
-    color: var(--primary-text);
-    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-}
-
-.vulnerability-text strong {
-    color: var(--accent-color);
-    font-weight: 700;
-}
