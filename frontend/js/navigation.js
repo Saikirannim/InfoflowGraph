@@ -108,6 +108,9 @@ const Navigation = {
             // Store safe paths count globally for visualization
             AppState.totalSafePaths = result.safePaths || 0;
 
+            // Update filter button states based on path counts
+            this.updateFilterButtonStates();
+
             // Reset visualization state for new graph
             Navigation.resetVisualizationState();
 
@@ -174,7 +177,8 @@ const Navigation = {
         const currentActiveView = document.querySelector('.view.active');
         if (currentActiveView && currentActiveView.id === 'unsafe-path-view' && activeView.id !== 'unsafe-path-view' && !this.isLoadingGraph) {
             // Clear all filters when leaving Unsafe Path Explorer
-            if (typeof Pagination !== 'undefined' && Pagination.clearFilters) {
+            // Only clear filters if there are actually unsafe paths to clear
+            if (typeof Pagination !== 'undefined' && Pagination.clearFilters && AppState.totalUnsafePaths > 0) {
                 Pagination.clearFilters();
             }
         }
@@ -183,7 +187,8 @@ const Navigation = {
         // But not during graph loading to avoid null reference errors
         if (currentActiveView && currentActiveView.id === 'safe-path-view' && activeView.id !== 'safe-path-view' && !this.isLoadingGraph) {
             // Clear all filters when leaving Safe Path Explorer
-            if (typeof SafePagination !== 'undefined' && SafePagination.clearFilters) {
+            // Only clear filters if there are actually safe paths to clear
+            if (typeof SafePagination !== 'undefined' && SafePagination.clearFilters && AppState.totalSafePaths > 0) {
                 SafePagination.clearFilters();
             }
         }
@@ -195,6 +200,14 @@ const Navigation = {
         // Add active class to selected tab and view
         activeTab.classList.add('active');
         activeView.classList.add('active');
+
+        // Update query displays when switching to path explorer views
+        if (activeView.id === 'unsafe-path-view' && typeof updateUnsafePathsQuery === 'function') {
+            setTimeout(() => updateUnsafePathsQuery(), 100);
+        }
+        if (activeView.id === 'safe-path-view' && typeof updateSafePathsQuery === 'function') {
+            setTimeout(() => updateSafePathsQuery(), 100);
+        }
 
         // Special handling for full graph view
         if (activeView === DOM.viewFullGraph) {
@@ -506,5 +519,66 @@ const Navigation = {
         });
 
     },
+
+    /**
+     * Update filter button states based on path counts
+     */
+    updateFilterButtonStates() {
+        // Update unsafe path filters
+        const unsafeApplyBtn = DOM.applyFiltersBtn;
+        const unsafeClearBtn = DOM.clearFiltersBtn;
+
+        if (unsafeApplyBtn) {
+            if (AppState.totalUnsafePaths === 0) {
+                unsafeApplyBtn.disabled = true;
+                unsafeApplyBtn.classList.add('disabled');
+                unsafeApplyBtn.title = 'No unsafe paths available to filter';
+            } else {
+                unsafeApplyBtn.disabled = false;
+                unsafeApplyBtn.classList.remove('disabled');
+                unsafeApplyBtn.title = 'Apply current filter settings';
+            }
+        }
+
+        if (unsafeClearBtn) {
+            if (AppState.totalUnsafePaths === 0) {
+                unsafeClearBtn.disabled = true;
+                unsafeClearBtn.classList.add('disabled');
+                unsafeClearBtn.title = 'No unsafe paths available';
+            } else {
+                unsafeClearBtn.disabled = false;
+                unsafeClearBtn.classList.remove('disabled');
+                unsafeClearBtn.title = 'Clear all filters';
+            }
+        }
+
+        // Update safe path filters
+        const safeApplyBtn = document.getElementById('safe-apply-filters-btn');
+        const safeClearBtn = document.getElementById('safe-clear-filters-btn');
+
+        if (safeApplyBtn) {
+            if (AppState.totalSafePaths === 0) {
+                safeApplyBtn.disabled = true;
+                safeApplyBtn.classList.add('disabled');
+                safeApplyBtn.title = 'No safe paths available to filter';
+            } else {
+                safeApplyBtn.disabled = false;
+                safeApplyBtn.classList.remove('disabled');
+                safeApplyBtn.title = 'Apply current filter settings';
+            }
+        }
+
+        if (safeClearBtn) {
+            if (AppState.totalSafePaths === 0) {
+                safeClearBtn.disabled = true;
+                safeClearBtn.classList.add('disabled');
+                safeClearBtn.title = 'No safe paths available';
+            } else {
+                safeClearBtn.disabled = false;
+                safeClearBtn.classList.remove('disabled');
+                safeClearBtn.title = 'Clear all filters';
+            }
+        }
+    }
 
 };

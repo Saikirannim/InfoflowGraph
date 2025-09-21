@@ -24,10 +24,9 @@ import org.neo4j.driver.Driver;
 
 public class WebServer {
 
-    // This is a simple helper class to map the incoming JSON from the frontend.
+    // Simple helper class to map the incoming JSON from the frontend.
     public static class AnalyzeRequest {
-        public String graphType;
-        public String graphSize;
+        public String filename;
     }
 
     // Helper class for file upload requests
@@ -37,24 +36,24 @@ public class WebServer {
     }
 
     public static void main(String[] args) {
-        // We get the driver once when the server starts and reuse it.
+        // Get the driver once when the server starts and reuse it.
         Driver driver = Connect.getDriver();
         System.out.println("Connection to Neo4j established for the server.");
 
-        // This is the correct and final configuration for Javalin v6+
+        // Correct and final configuration for Javalin v6+
         Javalin app = Javalin.create(config -> {
             config.bundledPlugins.enableCors(cors -> {
                 cors.addRule(it -> {
-                    it.anyHost(); // This allows requests from any origin (e.g., your live-server)
+                    it.anyHost(); // Allows requests from any origin (e.g., live-server)
                 });
             });
-            // Serve static files from the project root (where prototype.html is located)
+            // Serve static files from the project root
             config.staticFiles.add(staticFiles -> {
                 staticFiles.hostedPath = "/";
                 staticFiles.directory = ".";
                 staticFiles.location = Location.EXTERNAL;
             });
-        }).start(7070); // The server will run on port 7070
+        }).start(7070); // Server runs on port 7070
 
         System.out.println("Infograph server started on http://localhost:7070");
         System.out.println("Frontend available at: http://localhost:7070/frontend/index.html");
@@ -64,7 +63,7 @@ public class WebServer {
             ctx.redirect("/frontend/index.html");
         });
 
-        // This makes sure the database connection is closed gracefully when you stop the server.
+        // Ensures the database connection is closed gracefully when the server stops.
         app.events(event -> {
             event.serverStopping(() -> {
                 System.out.println("Server stopping, closing Neo4j connection.");
@@ -109,6 +108,9 @@ public class WebServer {
                 // Get total count for pagination
                 long totalCount = graphManager.getUnsafePathsTotalCount(7, pathLength, sourceId, sinkId, containsNodeId);
 
+                // Generate query string for display
+                String queryString = graphManager.generateUnsafePathsQuery(7, pathLength, sourceId, sinkId, containsNodeId);
+
                 // Get source and sink IDs for dropdown population (only on first page)
                 Map<String, Object> response = new HashMap<>();
                 response.put("paths", paths);
@@ -116,6 +118,7 @@ public class WebServer {
                 response.put("size", size);
                 response.put("returned", paths.size());
                 response.put("totalCount", totalCount);
+                response.put("query", queryString);
 
                 if (page == 0) {
                     // Include metadata for filter dropdowns on first page
@@ -136,7 +139,7 @@ public class WebServer {
             }
         });
 
-        //Pagination endpoint for safe paths visualization
+        // Pagination endpoint for safe paths visualization
         app.get("/safe-paths", ctx -> {
             try {
                 // Get pagination parameters
@@ -173,6 +176,9 @@ public class WebServer {
                 // Get total count for pagination
                 long totalCount = graphManager.getSafePathsTotalCount(7, pathLength, sourceId, sinkId, containsNodeId);
 
+                // Generate query string for display
+                String queryString = graphManager.generateSafePathsQuery(7, pathLength, sourceId, sinkId, containsNodeId);
+
                 // Get source and sink IDs for dropdown population (only on first page)
                 Map<String, Object> response = new HashMap<>();
                 response.put("paths", paths);
@@ -180,6 +186,7 @@ public class WebServer {
                 response.put("size", size);
                 response.put("returned", paths.size());
                 response.put("totalCount", totalCount);
+                response.put("query", queryString);
 
                 if (page == 0) {
                     // Include metadata for filter dropdowns on first page
@@ -200,31 +207,31 @@ public class WebServer {
             }
         });
 
-        // This is your API "endpoint". The frontend will send a request here.
+        // API endpoint for analysis requests. The frontend sends requests here.
         app.post("/analyze", ctx -> {
             try {
-                // 1. Read the user's selection from the request.
+                // Read the user's selection from the request.
                 AnalyzeRequest request = ctx.bodyAsClass(AnalyzeRequest.class);
-                System.out.println("Received request to analyze: " + request.graphType);
+                System.out.println("Received request to analyze: " + request.filename);
 
-                // 2. Determine which graph file to load.
-                String graphToLoad = getGraphFileName(request.graphType, request.graphSize);
+                // Determine which graph file to load.
+                String graphToLoad = getGraphFileName(request.filename);
                 final int maxPathLength = 7;
 
-                // 3. Run the analysis using the single driver connection.
+                // Run the analysis using the single driver connection.
                 DashboardData analysisData = performAnalysis(driver, graphToLoad, maxPathLength);
 
-                // 4. Get vulnerability data
+                // Get vulnerability data
                 GraphManager graphManager = new GraphManager(driver);
                 Map<String, Object> vulnerabilities = graphManager.getTopVulnerabilities(maxPathLength);
                 analysisData.setVulnerabilities(vulnerabilities);
 
-                // 5. Send the successful results back to the frontend as JSON.
+                // Send the successful results back to the frontend as JSON.
                 ctx.json(analysisData);
                 System.out.println("Analysis complete. Sent results back.");
 
             } catch (Exception e) {
-                // 5. If anything goes wrong, log it and send an error back to the frontend.
+                // If anything goes wrong, log it and send an error back to the frontend.
                 System.err.println("An error occurred during analysis:");
                 e.printStackTrace();
                 ctx.status(500).result("Error on server: " + e.getMessage());
@@ -310,9 +317,9 @@ public class WebServer {
         });
     }
 
-    private static String getGraphFileName(String graphType, String graphSize) {
-        // All file selection is now dynamic - graphSize contains the actual filename
-        return validateAndReturnGraphMLFile(graphSize);
+    private static String getGraphFileName(String filename) {
+        // All file selection is now dynamic - filename contains the actual filename
+        return validateAndReturnGraphMLFile(filename);
     }
 
 
@@ -325,8 +332,8 @@ public class WebServer {
         Neo4jCypherAnalysis analysis = new Neo4jCypherAnalysis(driver, maxPathLength);
         DashboardData analysisData = analysis.runFullAnalysis();
 
-        //Dashboard analysis with accurate path length distribution
-        //Visualization paths will be loaded on-demand via /unsafe-paths endpoint
+        // Dashboard analysis with accurate path length distribution
+        // Visualization paths will be loaded on-demand via /unsafe-paths endpoint
         System.out.println("   Analysis complete. Dashboard metrics + accurate path length distribution prepared.");
         System.out.println("   Visualization paths will be loaded on-demand for scalability.");
 

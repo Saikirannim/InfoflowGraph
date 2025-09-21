@@ -281,6 +281,13 @@
                         <label for="contain-node">Path must contain node:</label>
                         <input type="text" id="contain-node" placeholder="Enter Node ID (e.g., n189)">
                     </div>
+
+                    <!-- Query Display Section -->
+                    <div class="query-section">
+                        <h4>Cypher Query</h4>
+                        <pre id="unsafe-query-display" class="query-display">No query loaded</pre>
+                    </div>
+
                     <div class="action-buttons">
                         <button id="apply-filters-btn" class="primary">Apply Filters</button>
                         <button id="clear-filters-btn" class="secondary">Clear Filters</button>
@@ -362,19 +369,26 @@
                     <div class="filter-group">
                         <label for="safe-source-node">From Source:</label>
                         <select id="safe-source-node">
-                            <option value="">Select source...</option>
+                            <option value="">Any Source</option>
                         </select>
                     </div>
                     <div class="filter-group">
                         <label for="safe-sink-node">To Sink:</label>
                         <select id="safe-sink-node">
-                            <option value="">Select sink...</option>
+                            <option value="">Any Sink</option>
                         </select>
                     </div>
                     <div class="filter-group">
                         <label for="safe-contain-node">Path must contain node:</label>
                         <input type="text" id="safe-contain-node" placeholder="Enter Node ID (e.g., n189)">
                     </div>
+
+                    <!-- Query Display Section -->
+                    <div class="query-section">
+                        <h4>Cypher Query</h4>
+                        <pre id="safe-query-display" class="query-display">No query loaded</pre>
+                    </div>
+
                     <div class="action-buttons">
                         <button id="safe-apply-filters-btn" class="primary">Apply Filters</button>
                         <button id="safe-clear-filters-btn" class="secondary">Clear Filters</button>

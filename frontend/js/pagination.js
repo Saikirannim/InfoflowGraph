@@ -97,6 +97,11 @@ const Pagination = {
 
         this.populateFilterDropdowns(firstPage);
 
+        // Update query display now that we have the data
+        if (typeof updateUnsafePathsQuery === 'function') {
+            updateUnsafePathsQuery();
+        }
+
         if (AppState.totalUnsafePaths > AppState.pageSize) {
             this.loadPathsPage(1); // Preload next page
         }
@@ -314,6 +319,11 @@ const Pagination = {
                 Visualization.renderPath(0);
                 this.updatePathCounter();
                 this.updateNavigationButtons();
+
+                // Update query display now that we have the data
+                if (typeof updateUnsafePathsQuery === 'function') {
+                    updateUnsafePathsQuery();
+                }
 
             } else {
                 this.showNoResultsMessage();
@@ -578,8 +588,8 @@ const Pagination = {
         }
 
         // Populate dropdowns
-        this.populateSelectElement(DOM.sourceNodeSelect, Array.from(sourceIds), 'Select source...');
-        this.populateSelectElement(DOM.sinkNodeSelect, Array.from(sinkIds), 'Select sink...');
+        this.populateSelectElement(DOM.sourceNodeSelect, Array.from(sourceIds), 'Any Source');
+        this.populateSelectElement(DOM.sinkNodeSelect, Array.from(sinkIds), 'Any Sink');
     },
 
     /**
@@ -650,6 +660,11 @@ const Pagination = {
                 Visualization.renderPath(0);
                 this.updatePathCounter();
                 this.updateNavigationButtons();
+
+                // Update query display now that we have the data
+                if (typeof updateUnsafePathsQuery === 'function') {
+                    updateUnsafePathsQuery();
+                }
 
             }
 

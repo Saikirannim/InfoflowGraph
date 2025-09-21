@@ -8,9 +8,12 @@
     --header-bg: #2c3e50;
     --primary-text: #333;
     --secondary-text: #777;
+    --text-color: #1f2937;
     --accent-color: #3498db;
     --accent-hover: #2980b9;
     --border-color: #e1e5e8;
+    --hover-color: #f8fafc;
+    --card-bg: #ffffff;
 
     /* Semantic Colors */
     --color-red: #e74c3c;

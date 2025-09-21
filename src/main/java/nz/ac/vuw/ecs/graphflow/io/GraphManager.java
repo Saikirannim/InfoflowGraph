@@ -117,32 +117,9 @@ public class GraphManager {
                           ", sinkId=" + sinkId +
                           ", containsNodeId=" + containsNodeId);
 
-        // Build efficient paginated query
-        StringBuilder queryBuilder = new StringBuilder();
-        queryBuilder.append("MATCH (source:Source), (sink:Sink) ");
-
-        // Add optional filters for source and sink
-        if (sourceId != null && !sourceId.trim().isEmpty()) {
-            queryBuilder.append("WHERE coalesce(source.id, toString(id(source))) = $sourceId ");
-            if (sinkId != null && !sinkId.trim().isEmpty()) {
-                queryBuilder.append("AND coalesce(sink.id, toString(id(sink))) = $sinkId ");
-            }
-        } else if (sinkId != null && !sinkId.trim().isEmpty()) {
-            queryBuilder.append("WHERE coalesce(sink.id, toString(id(sink))) = $sinkId ");
-        }
-
-        queryBuilder.append("CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path ");
-        queryBuilder.append("WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) ");
-
-        // Add path length filter if specified
-        if (pathLength != null && pathLength > 0) {
-            queryBuilder.append("AND length(path) = $pathLength ");
-        }
-
-        // Add containsNodeId filter if specified
-        if (containsNodeId != null && !containsNodeId.trim().isEmpty()) {
-            queryBuilder.append("AND ANY(node IN nodes(path) WHERE coalesce(node.id, toString(id(node))) = $containsNodeId) ");
-        }
+        // Build query using shared query builder
+        String baseQuery = buildBasePathQuery("unsafe", maxPathLength, pathLength, sourceId, sinkId, containsNodeId, false);
+        StringBuilder queryBuilder = new StringBuilder(baseQuery);
 
         // Use same structured data approach as existing method
         queryBuilder.append("WITH { ");
@@ -214,36 +191,9 @@ public class GraphManager {
     public long getUnsafePathsTotalCount(int maxPathLength, Integer pathLength, String sourceId, String sinkId, String containsNodeId) {
         System.out.println("--- Getting total count of unsafe paths ---");
 
-        // Build the same query as pagination but just count results
-        StringBuilder queryBuilder = new StringBuilder();
-        queryBuilder.append("MATCH (source:Source), (sink:Sink) ");
-
-        // Add optional filters for source and sink
-        if (sourceId != null && !sourceId.trim().isEmpty()) {
-            queryBuilder.append("WHERE coalesce(source.id, toString(id(source))) = $sourceId ");
-            if (sinkId != null && !sinkId.trim().isEmpty()) {
-                queryBuilder.append("AND coalesce(sink.id, toString(id(sink))) = $sinkId ");
-            }
-        } else if (sinkId != null && !sinkId.trim().isEmpty()) {
-            queryBuilder.append("WHERE coalesce(sink.id, toString(id(sink))) = $sinkId ");
-        }
-
-        queryBuilder.append("CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path ");
-        queryBuilder.append("WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) ");
-
-        // Add path length filter if specified
-        if (pathLength != null && pathLength > 0) {
-            queryBuilder.append("AND length(path) = $pathLength ");
-        }
-
-        // Add containsNodeId filter if specified
-        if (containsNodeId != null && !containsNodeId.trim().isEmpty()) {
-            queryBuilder.append("AND ANY(node IN nodes(path) WHERE coalesce(node.id, toString(id(node))) = $containsNodeId) ");
-        }
-
-        queryBuilder.append("RETURN count(path) AS totalCount");
-
-        String query = queryBuilder.toString();
+        // Build query using shared query builder
+        String baseQuery = buildBasePathQuery("unsafe", maxPathLength, pathLength, sourceId, sinkId, containsNodeId, false);
+        String query = baseQuery + "RETURN count(path) AS totalCount";
 
         // Prepare parameters
         Map<String, Object> parameters = new HashMap<>();
@@ -411,32 +361,9 @@ public class GraphManager {
                           ", sinkId=" + sinkId +
                           ", containsNodeId=" + containsNodeId);
 
-        // Build efficient paginated query
-        StringBuilder queryBuilder = new StringBuilder();
-        queryBuilder.append("MATCH (source:Source), (sink:Sink) ");
-
-        // Add optional filters for source and sink
-        if (sourceId != null && !sourceId.trim().isEmpty()) {
-            queryBuilder.append("WHERE coalesce(source.id, toString(id(source))) = $sourceId ");
-            if (sinkId != null && !sinkId.trim().isEmpty()) {
-                queryBuilder.append("AND coalesce(sink.id, toString(id(sink))) = $sinkId ");
-            }
-        } else if (sinkId != null && !sinkId.trim().isEmpty()) {
-            queryBuilder.append("WHERE coalesce(sink.id, toString(id(sink))) = $sinkId ");
-        }
-
-        queryBuilder.append("CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path ");
-        queryBuilder.append("WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) ");
-
-        // Add path length filter if specified
-        if (pathLength != null && pathLength > 0) {
-            queryBuilder.append("AND length(path) = $pathLength ");
-        }
-
-        // Add containsNodeId filter if specified
-        if (containsNodeId != null && !containsNodeId.trim().isEmpty()) {
-            queryBuilder.append("AND ANY(node IN nodes(path) WHERE coalesce(node.id, toString(id(node))) = $containsNodeId) ");
-        }
+        // Build query using shared query builder
+        String baseQuery = buildBasePathQuery("safe", maxPathLength, pathLength, sourceId, sinkId, containsNodeId, false);
+        StringBuilder queryBuilder = new StringBuilder(baseQuery);
 
         // Use same structured data approach as existing method
         queryBuilder.append("WITH { ");
@@ -508,36 +435,9 @@ public class GraphManager {
     public long getSafePathsTotalCount(int maxPathLength, Integer pathLength, String sourceId, String sinkId, String containsNodeId) {
         System.out.println("--- Getting total count of safe paths ---");
 
-        // Build the same query as pagination but just count results
-        StringBuilder queryBuilder = new StringBuilder();
-        queryBuilder.append("MATCH (source:Source), (sink:Sink) ");
-
-        // Add optional filters for source and sink
-        if (sourceId != null && !sourceId.trim().isEmpty()) {
-            queryBuilder.append("WHERE coalesce(source.id, toString(id(source))) = $sourceId ");
-            if (sinkId != null && !sinkId.trim().isEmpty()) {
-                queryBuilder.append("AND coalesce(sink.id, toString(id(sink))) = $sinkId ");
-            }
-        } else if (sinkId != null && !sinkId.trim().isEmpty()) {
-            queryBuilder.append("WHERE coalesce(sink.id, toString(id(sink))) = $sinkId ");
-        }
-
-        queryBuilder.append("CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path ");
-        queryBuilder.append("WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) ");
-
-        // Add path length filter if specified
-        if (pathLength != null && pathLength > 0) {
-            queryBuilder.append("AND length(path) = $pathLength ");
-        }
-
-        // Add containsNodeId filter if specified
-        if (containsNodeId != null && !containsNodeId.trim().isEmpty()) {
-            queryBuilder.append("AND ANY(node IN nodes(path) WHERE coalesce(node.id, toString(id(node))) = $containsNodeId) ");
-        }
-
-        queryBuilder.append("RETURN count(path) AS totalCount");
-
-        String query = queryBuilder.toString();
+        // Build query using shared query builder
+        String baseQuery = buildBasePathQuery("safe", maxPathLength, pathLength, sourceId, sinkId, containsNodeId, false);
+        String query = baseQuery + "RETURN count(path) AS totalCount";
 
         // Prepare parameters
         Map<String, Object> parameters = new HashMap<>();
@@ -565,6 +465,88 @@ public class GraphManager {
             e.printStackTrace();
             return 0;
         }
+    }
+
+    /**
+     * Build the base path finding query with filters for both unsafe and safe paths
+     * @param pathType "unsafe" or "safe"
+     */
+    private String buildBasePathQuery(String pathType, int maxPathLength, Integer pathLength, String sourceId, String sinkId, String containsNodeId, boolean substituteValues) {
+        StringBuilder queryBuilder = new StringBuilder();
+        queryBuilder.append("MATCH (source:Source), (sink:Sink) ");
+
+        // Add optional filters for source and sink
+        if (sourceId != null && !sourceId.trim().isEmpty()) {
+            if (substituteValues) {
+                queryBuilder.append("WHERE coalesce(source.id, toString(id(source))) = '").append(sourceId).append("' ");
+            } else {
+                queryBuilder.append("WHERE coalesce(source.id, toString(id(source))) = $sourceId ");
+            }
+            if (sinkId != null && !sinkId.trim().isEmpty()) {
+                if (substituteValues) {
+                    queryBuilder.append("AND coalesce(sink.id, toString(id(sink))) = '").append(sinkId).append("' ");
+                } else {
+                    queryBuilder.append("AND coalesce(sink.id, toString(id(sink))) = $sinkId ");
+                }
+            }
+        } else if (sinkId != null && !sinkId.trim().isEmpty()) {
+            if (substituteValues) {
+                queryBuilder.append("WHERE coalesce(sink.id, toString(id(sink))) = '").append(sinkId).append("' ");
+            } else {
+                queryBuilder.append("WHERE coalesce(sink.id, toString(id(sink))) = $sinkId ");
+            }
+        }
+
+        if (substituteValues) {
+            queryBuilder.append("CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', ").append(maxPathLength).append(") YIELD path ");
+        } else {
+            queryBuilder.append("CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path ");
+        }
+
+        // Add path type filter (unsafe vs safe)
+        if ("unsafe".equals(pathType)) {
+            queryBuilder.append("WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) ");
+        } else {
+            queryBuilder.append("WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) ");
+        }
+
+        // Add path length filter if specified
+        if (pathLength != null && pathLength > 0) {
+            if (substituteValues) {
+                queryBuilder.append("AND length(path) = ").append(pathLength).append(" ");
+            } else {
+                queryBuilder.append("AND length(path) = $pathLength ");
+            }
+        }
+
+        // Add containsNodeId filter if specified
+        if (containsNodeId != null && !containsNodeId.trim().isEmpty()) {
+            if (substituteValues) {
+                queryBuilder.append("AND ANY(node IN nodes(path) WHERE coalesce(node.id, toString(id(node))) = '").append(containsNodeId).append("') ");
+            } else {
+                queryBuilder.append("AND ANY(node IN nodes(path) WHERE coalesce(node.id, toString(id(node))) = $containsNodeId) ");
+            }
+        }
+
+        return queryBuilder.toString();
+    }
+
+    /**
+     * Generate the Cypher query for finding unsafe paths with given filters
+     * Returns a human-readable query string with actual values substituted
+     */
+    public String generateUnsafePathsQuery(int maxPathLength, Integer pathLength, String sourceId, String sinkId, String containsNodeId) {
+        String baseQuery = buildBasePathQuery("unsafe", maxPathLength, pathLength, sourceId, sinkId, containsNodeId, true);
+        return baseQuery + "RETURN path";
+    }
+
+    /**
+     * Generate the Cypher query for finding safe paths with given filters
+     * Returns a human-readable query string with actual values substituted
+     */
+    public String generateSafePathsQuery(int maxPathLength, Integer pathLength, String sourceId, String sinkId, String containsNodeId) {
+        String baseQuery = buildBasePathQuery("safe", maxPathLength, pathLength, sourceId, sinkId, containsNodeId, true);
+        return baseQuery + "RETURN path";
     }
 
 }

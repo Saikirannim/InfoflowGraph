@@ -59,6 +59,11 @@ document.addEventListener('DOMContentLoaded', () => {
     Pagination.init();
     SafePagination.init();
     API.init();
+
+    // Initial filter button states (disabled until graph is loaded)
+    if (Navigation && typeof Navigation.updateFilterButtonStates === 'function') {
+        Navigation.updateFilterButtonStates();
+    }
 });
 
 function initializeDOMReferences() {
@@ -221,3 +226,151 @@ window.AppState = {
 };
 
 // DOM export will be done after initialization
+
+
+// Query update functions
+async function updateUnsafePathsQuery() {
+    try {
+        // Get current filter values
+        const pathLength = DOM.pathLengthSelect?.value ? parseInt(DOM.pathLengthSelect.value) : null;
+        const sourceId = DOM.sourceNodeSelect?.value || null;
+        const sinkId = DOM.sinkNodeSelect?.value || null;
+        const containsNodeId = DOM.containNodeInput?.value?.trim() || null;
+
+        // Generate query using backend method (simulate what backend does)
+        let query = "MATCH (source:Source), (sink:Sink) ";
+
+        // Add source and sink filters
+        if (sourceId) {
+            query += `WHERE coalesce(source.id, toString(id(source))) = '${sourceId}' `;
+            if (sinkId) {
+                query += `AND coalesce(sink.id, toString(id(sink))) = '${sinkId}' `;
+            }
+        } else if (sinkId) {
+            query += `WHERE coalesce(sink.id, toString(id(sink))) = '${sinkId}' `;
+        }
+
+        query += "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 7) YIELD path ";
+        query += "WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) ";
+
+        // Add path length filter
+        if (pathLength) {
+            query += `AND length(path) = ${pathLength} `;
+        }
+
+        // Add contains node filter
+        if (containsNodeId) {
+            query += `AND ANY(node IN nodes(path) WHERE coalesce(node.id, toString(id(node))) = '${containsNodeId}') `;
+        }
+
+        query += "RETURN path";
+
+        const queryDisplay = document.getElementById('unsafe-query-display');
+        if (queryDisplay) {
+            queryDisplay.textContent = query;
+        }
+    } catch (error) {
+        console.error('Error updating unsafe paths query:', error);
+        const queryDisplay = document.getElementById('unsafe-query-display');
+        if (queryDisplay) {
+            queryDisplay.textContent = 'Error generating query';
+        }
+    }
+}
+
+async function updateSafePathsQuery() {
+    try {
+        // Get current filter values
+        const safePathLengthSelect = document.getElementById('safe-path-length-select');
+        const safeSourceNodeSelect = document.getElementById('safe-source-node');
+        const safeSinkNodeSelect = document.getElementById('safe-sink-node');
+        const safeContainNodeInput = document.getElementById('safe-contain-node');
+
+        const pathLength = safePathLengthSelect?.value ? parseInt(safePathLengthSelect.value) : null;
+        const sourceId = safeSourceNodeSelect?.value || null;
+        const sinkId = safeSinkNodeSelect?.value || null;
+        const containsNodeId = safeContainNodeInput?.value?.trim() || null;
+
+        // Generate query using backend method (simulate what backend does)
+        let query = "MATCH (source:Source), (sink:Sink) ";
+
+        // Add source and sink filters
+        if (sourceId) {
+            query += `WHERE coalesce(source.id, toString(id(source))) = '${sourceId}' `;
+            if (sinkId) {
+                query += `AND coalesce(sink.id, toString(id(sink))) = '${sinkId}' `;
+            }
+        } else if (sinkId) {
+            query += `WHERE coalesce(sink.id, toString(id(sink))) = '${sinkId}' `;
+        }
+
+        query += "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 7) YIELD path ";
+        query += "WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) ";
+
+        // Add path length filter
+        if (pathLength) {
+            query += `AND length(path) = ${pathLength} `;
+        }
+
+        // Add contains node filter
+        if (containsNodeId) {
+            query += `AND ANY(node IN nodes(path) WHERE coalesce(node.id, toString(id(node))) = '${containsNodeId}') `;
+        }
+
+        query += "RETURN path";
+
+        const queryDisplay = document.getElementById('safe-query-display');
+        if (queryDisplay) {
+            queryDisplay.textContent = query;
+        }
+    } catch (error) {
+        console.error('Error updating safe paths query:', error);
+        const queryDisplay = document.getElementById('safe-query-display');
+        if (queryDisplay) {
+            queryDisplay.textContent = 'Error generating query';
+        }
+    }
+}
+
+// Initialize query displays when page loads and add event listeners
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+        // Load default queries (with no filters)
+        updateUnsafePathsQuery();
+        updateSafePathsQuery();
+
+        // Add event listeners to update queries when filters change
+        // Unsafe path filters
+        if (DOM.pathLengthSelect) {
+            DOM.pathLengthSelect.addEventListener('change', updateUnsafePathsQuery);
+        }
+        if (DOM.sourceNodeSelect) {
+            DOM.sourceNodeSelect.addEventListener('change', updateUnsafePathsQuery);
+        }
+        if (DOM.sinkNodeSelect) {
+            DOM.sinkNodeSelect.addEventListener('change', updateUnsafePathsQuery);
+        }
+        if (DOM.containNodeInput) {
+            DOM.containNodeInput.addEventListener('input', updateUnsafePathsQuery);
+        }
+
+        // Safe path filters
+        const safePathLengthSelect = document.getElementById('safe-path-length-select');
+        const safeSourceNodeSelect = document.getElementById('safe-source-node');
+        const safeSinkNodeSelect = document.getElementById('safe-sink-node');
+        const safeContainNodeInput = document.getElementById('safe-contain-node');
+
+        if (safePathLengthSelect) {
+            safePathLengthSelect.addEventListener('change', updateSafePathsQuery);
+        }
+        if (safeSourceNodeSelect) {
+            safeSourceNodeSelect.addEventListener('change', updateSafePathsQuery);
+        }
+        if (safeSinkNodeSelect) {
+            safeSinkNodeSelect.addEventListener('change', updateSafePathsQuery);
+        }
+        if (safeContainNodeInput) {
+            safeContainNodeInput.addEventListener('input', updateSafePathsQuery);
+        }
+    }, 500);
+});
