@@ -250,7 +250,7 @@ async function updateUnsafePathsQuery() {
             query += `WHERE coalesce(sink.id, toString(id(sink))) = '${sinkId}' `;
         }
 
-        query += "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 7) YIELD path ";
+        query += "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 6) YIELD path ";
         query += "WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) ";
 
         // Add path length filter
@@ -304,7 +304,7 @@ async function updateSafePathsQuery() {
             query += `WHERE coalesce(sink.id, toString(id(sink))) = '${sinkId}' `;
         }
 
-        query += "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 7) YIELD path ";
+        query += "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', 6) YIELD path ";
         query += "WHERE ANY(node IN nodes(path) WHERE node:Sanitiser) ";
 
         // Add path length filter

@@ -53,6 +53,12 @@ body {
     font-weight: bold;
 }
 
+.tabs .tab-button.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
 /* Main Content Area */
 #main-content {
     flex-grow: 1;

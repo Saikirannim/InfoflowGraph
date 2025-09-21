@@ -32,6 +32,14 @@ public class GraphManager {
             importGraphML(session, graphMLFilename);
             assignNodeLabels(session);
 
+            // Create performance indexes for faster querying
+            System.out.println("Creating database indexes for performance...");
+            session.run("CREATE INDEX IF NOT EXISTS FOR (n:Source) ON (n.id)");
+            session.run("CREATE INDEX IF NOT EXISTS FOR (n:Sink) ON (n.id)");
+            session.run("CREATE INDEX IF NOT EXISTS FOR (n:Sanitiser) ON (n.id)");
+            session.run("CREATE INDEX IF NOT EXISTS FOR ()-[r:RELATED]->()");
+            System.out.println("Database indexes created successfully");
+
             System.out.println("Database setup complete");
 
         }catch (Exception e) {
@@ -267,84 +275,6 @@ public class GraphManager {
         }
     }
 
-    /**
-     * Get top vulnerability nodes for dashboard
-     */
-    public Map<String, Object> getTopVulnerabilities(int maxPathLength) {
-        System.out.println("--- Getting top vulnerability nodes ---");
-
-        Map<String, Object> vulnerabilities = new HashMap<>();
-
-        try (Session session = driver.session()) {
-            // Get riskiest source (initiates most unsafe paths)
-            String riskiestSourceQuery =
-                "MATCH (source:Source), (sink:Sink) " +
-                "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path " +
-                "WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) " +
-                "WITH source, count(path) AS pathCount " +
-                "RETURN coalesce(source.id, toString(id(source))) AS id, source.label AS label, pathCount " +
-                "ORDER BY pathCount DESC LIMIT 1";
-
-            Result riskiestResult = session.run(riskiestSourceQuery, Map.of("maxPathLength", maxPathLength));
-            if (riskiestResult.hasNext()) {
-                Record record = riskiestResult.next();
-                Map<String, Object> riskiestSource = new HashMap<>();
-                riskiestSource.put("id", record.get("id").asString());
-                riskiestSource.put("label", record.get("label").asString());
-                riskiestSource.put("pathCount", record.get("pathCount").asInt());
-                vulnerabilities.put("riskiestSource", riskiestSource);
-            }
-
-            // Get most vulnerable sink (terminates most unsafe paths)
-            String vulnSinkQuery =
-                "MATCH (source:Source), (sink:Sink) " +
-                "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path " +
-                "WHERE NONE(node IN nodes(path) WHERE node:Sanitiser) " +
-                "WITH sink, count(path) AS pathCount " +
-                "RETURN coalesce(sink.id, toString(id(sink))) AS id, sink.label AS label, pathCount " +
-                "ORDER BY pathCount DESC LIMIT 1";
-
-            Result vulnSinkResult = session.run(vulnSinkQuery, Map.of("maxPathLength", maxPathLength));
-            if (vulnSinkResult.hasNext()) {
-                Record record = vulnSinkResult.next();
-                Map<String, Object> vulnSink = new HashMap<>();
-                vulnSink.put("id", record.get("id").asString());
-                vulnSink.put("label", record.get("label").asString());
-                vulnSink.put("pathCount", record.get("pathCount").asInt());
-                vulnerabilities.put("mostVulnerableSink", vulnSink);
-            }
-
-            // Get top choke point (appears in most unsafe paths)
-            String chokePointQuery =
-                "MATCH (source:Source), (sink:Sink) " +
-                "CALL apoc.algo.allSimplePaths(source, sink, 'RELATED>', $maxPathLength) YIELD path " +
-                "WHERE NONE(sanitiser IN nodes(path) WHERE sanitiser:Sanitiser) " +
-                "UNWIND nodes(path) AS node " +
-                "WITH node " +
-                "WHERE NOT node:Source AND NOT node:Sink AND NOT node:Sanitiser " +
-                "WITH node, count(*) AS pathCount " +
-                "RETURN coalesce(node.id, toString(id(node))) AS id, node.label AS label, pathCount " +
-                "ORDER BY pathCount DESC LIMIT 1";
-
-            Result chokePointResult = session.run(chokePointQuery, Map.of("maxPathLength", maxPathLength));
-            if (chokePointResult.hasNext()) {
-                Record record = chokePointResult.next();
-                Map<String, Object> chokePoint = new HashMap<>();
-                chokePoint.put("id", record.get("id").asString());
-                chokePoint.put("label", record.get("label").asString());
-                chokePoint.put("pathCount", record.get("pathCount").asInt());
-                vulnerabilities.put("topChokePoint", chokePoint);
-            }
-
-            System.out.println("Top vulnerabilities calculated successfully");
-            return vulnerabilities;
-
-        } catch (Exception e) {
-            System.err.println("Error getting top vulnerabilities: " + e.getMessage());
-            e.printStackTrace();
-            return new HashMap<>();
-        }
-    }
 
     /**
      * Get paginated safe paths for visualization
